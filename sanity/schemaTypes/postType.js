@@ -104,7 +104,7 @@ export const postType = defineType({
       group: "settings",
       initialValue: false,
       description:
-        "The most recent featured post is shown as the large card at the top of the blog page.",
+        "Set aside for later use. The blog page currently shows every post as an equal card, so this has no visible effect.",
     }),
     defineField({
       name: "publishedAt",

@@ -30,9 +30,25 @@ Company details used by the site are kept in one place, `src/_data/site.js`:
 
 ## Current Live State
 
-**The live site still runs the previous version of the code.** The December 2026 work is committed. The review is `5d043c9`; the later work (cover images, the FUJI logo, the sitemap tidy-up, and the share-image fix) is a second commit on top of it. Both were made on the branch `site-review-fixes`, which was merged into `main` on 24 December 2026 by moving `main` forward to the same commit. At the time of writing nothing had been pushed: `origin/main` was still `55edba4`. The live site changes only when `main` is pushed and Netlify builds it. Netlify is expected to publish from `main`; that could not be confirmed from the Netlify settings.
+**The live site runs `main` as pushed on 24 December 2026 (commits `5d043c9` and `25b834a`).** That version carries the sans-serif lettering and the bare-triangles logo that the owner rejected the same day (see Look and Feel). The work done after the push (the original logo, header and lettering restored) is committed on the branch `restore-original-design` and, at the time of writing, is neither merged into `main` nor pushed. It goes live when it is merged into `main`, pushed, and built by Netlify. Netlify publishes from `main`: the push of `main` was followed by the new code appearing on the live site.
 
-Blog content is different: the site reads Sanity at build time, so changes made in the Studio reach the live site as soon as its webhook rebuilds it, whatever code is deployed. The cover images and search descriptions added on 24 December 2026 are in Sanity and went live that way. The covers themselves only appear once the new code is deployed, because the old templates do not print them.
+Blog content is different: the site reads Sanity at build time, so changes made in the Studio reach the live site as soon as its webhook rebuilds them, whatever code is deployed. The cover images, search descriptions and the two completed articles described below went live that way.
+
+## Look and Feel: Keep the Owner's Original Design
+
+The owner prefers the site as it looked before the December 2026 review. Follow these points, and do not restyle anything beyond what is asked:
+
+- **Lettering.** The whole site is shown in the browser's standard serif lettering. This comes from `body` being listed in the `font: inherit` reset rule near the top of `style.css`, which overrides the `font-family`, `font-size`, and `line-height` set on `body` just above it. This is deliberate. Do not remove `body` from that rule: a version with sans-serif lettering was put live and the owner rejected it the same day.
+- **Logo.** The header shows the complete company logo, `assets/images/brand/everest-logo.png`, in a 54 px box beside the single-word serif name "EverestWorldLifts" and the slogan. A bare-triangles mark (`everest-mark.png`) was made during the review; it is no longer generated and must not be brought back.
+- **Header.** The header holds the logo and the navigation only, with no phone number and no quote button. The navigation includes "Home" and collapses behind the menu button at 900 px and below. The opened menu, the sticky bar at the foot of the screen (up to 1024 px), the footer, and the closing call-to-action band carry the contact actions instead.
+- **Manufacturer logos.** The red Fuji logo stays. The owner has also chosen to leave the Mitsubishi logo as it is.
+- The browser-tab and home-screen icons carry the complete company logo, scaled to fit a square, as the first version of the site showed it. The structured data names the same logo. The icon links carry a version in their address (`?v=2`), because browsers keep tab icons cached by address; raise it in `base.njk` and `site.webmanifest` whenever an icon image is replaced.
+- The blog page is a row of equal cards, picture above text, as on the first version of the site. No post gets a large card and no label sits on a card. Blog cover images are plain photographs with no logo or lettering on them. Two earlier designs for the covers (a lock-up, then a white band with the header's logo group) did not look right in the cards.
+- Check layouts at about 880 px as well as on desktop and phones: the owner looks at the site in a window of about that width, where two-column layouts are at their tightest.
+- **Links.** No link carries an underline anywhere, in the footer or elsewhere (the owner's choice, 24 December 2026). A link inside running text is marked out in red and bold instead, as the article links always were. When adding a link inside a paragraph or a list, give it the link colour and weight (see `.article-body a`, `.form-note a`, `.project-credits a`), or it will look like plain text. Links in lists of links and in the footer's contact block need nothing, since the context shows they are links.
+- **Buttons keep their own colours.** On 24 December 2026 the owner pointed out a button that looked empty: "Request a quote" at the foot of every article had red lettering on its red background, and the WhatsApp button in the footer had pale lettering on green. The cause was the rules for the ordinary links of a section (`.article-body a`, `.site-footer a`) ranking above the button rules and recolouring any button placed there. For that reason the button variants are written as `.btn.btn-primary`, `.btn.btn-whatsapp`, and so on, and the article rule is `.article-body a:where(:not(.btn))`. Keep both. A rule that colours the links of a section must never be made stronger than these, and a new section rule should leave buttons out in the same way. After any change to link or button rules, measure the lettering of every button on every page against its background (see Quality Bar): a button whose lettering matches its background looks blank, and the link check does not look for it.
+
+Check appearance changes against the first version (commit `55edba4`) when in doubt.
 
 The public website and the Studio are both deployed to Netlify.
 
@@ -138,7 +154,7 @@ Site data in `src/_data/`:
 Layout and components in `src/_includes/`:
 
 - `layouts/base.njk`: HTML shell. Head (metadata, Open Graph and Twitter tags, favicons, Google Tag Manager, base structured data), header, footer, action bar.
-- `components/header.njk`: Logo, call details, quote button, and the navigation. The navigation comes after its toggle in the page order so that Tab enters the open menu; the stylesheet places it in the middle on wide screens.
+- `components/header.njk`: The logo and the navigation, as in the first version of the site. Up to 900 px the menu is collapsed behind a button, and the opened menu holds the contact links and a quote button.
 - `components/footer.njk`: Links, social links, contact details, opening hours.
 - `components/hero.njk`: The banner at the top of most pages, with optional buttons.
 - `components/cta.njk`: The closing call-to-action band with quote and WhatsApp buttons.
@@ -156,7 +172,7 @@ Pages in `src/`:
 - `services.njk`: Services listing
 - `service.njk`: One service page per entry in `services.js`
 - `projects.njk`: Projects, grouped by client, with filters
-- `blog.njk`: Blog listing, with the most recent featured post as a large card
+- `blog.njk`: Blog listing. Equal cards, picture above text.
 - `blog-post.njk`: Article page, with contents list, share links, and related articles
 - `careers.njk`: Careers form and page
 - `contact.njk`: Contact form and page
@@ -179,17 +195,16 @@ Images:
 
 - `assets/images/source/`: Original site photos. `npm run images` writes the WebP copies to `assets/images/site/` and a 1200x630 JPEG share image to `assets/images/og/`.
 - `assets/images/og/og-default.jpg`: Default share image, generated from the logo and the hero photo.
-- `assets/images/brand/`: Logo files, plus `everest-mark.png`, the favicons, and the home-screen icons, which are generated from the logo.
+- `assets/images/brand/`: Logo files, plus the favicons and the home-screen icons, which are generated from the logo.
 - `assets/images/blog/`: Masters of the blog cover images. The site itself loads the copies stored in Sanity.
 - `assets/images/company/`, `assets/images/projects/`: Logos and project photographs.
 
 Manufacturer logos in `assets/images/brand/`, shown by `components/partners.njk`:
 
 - `japan-fuji-logo.png` (1471x536, transparent, 24 KB) is the red "FUJI Japan Elevators" logo that the site has always shown, rebuilt on 24 December 2026 from its 376x134 original. It is not a sharp copy of a better original: the outline was recovered from the original's anti-aliasing, so it is crisper than before but cannot contain more detail than the original had. The previous file is in git history. To do the same on another logo: enlarge 8 times with a Lanczos kernel, read each pixel's ink coverage from how far its colour lies between white and the ink colour, discard faint values as speckle, push middle values towards full or none to sharpen the edges, fill with the one ink colour, then reduce to the final size. The script used was temporary and is not in the repository.
-- `fuji-japan-logo.png` (1246x599, transparent, 15 KB) is the manufacturer's own current logo: a blue crescent around "FUJI JAPAN" with "ELEVATOR & ESCALATOR". It was taken from the manufacturer's website (https://www.nanxunfuji.com, Huizhou Nanxun Fuji Elevator Co., Ltd.), which publishes it in white, and filled with the blue measured from `assets/download/fuji-catalogue.pdf`. **The site does not use this file.** It is waiting for the owner's decision below.
-- The two Fuji logos are different designs. The company's 2025 Fuji catalogue, which names Everest as distributor, carries the blue one. Which one the website should show is the owner's call.
-- Both Fuji files are saved as reduced-colour PNGs (a palette with transparency). A full-colour copy of the red logo is four times the size and looks the same, so keep the reduced form when re-exporting.
-- `mitsubishi-logo.jpg` (225x225) is still a low-resolution file and looks soft beside the others.
+- The manufacturer's own current logo is a different, blue design ("FUJI JAPAN", "ELEVATOR & ESCALATOR"), the one used in the company's 2025 Fuji catalogue. The owner has decided to keep the red logo on the website (24 December 2026). A blue copy was prepared for that decision and then removed; it is in the git history of commit `25b834a` as `assets/images/brand/fuji-japan-logo.png`.
+- The red logo is saved as a reduced-colour PNG (a palette with transparency). A full-colour copy is four times the size and looks the same, so keep the reduced form when re-exporting.
+- `mitsubishi-logo.jpg` (225x225) is a low-resolution file and looks soft beside the others. The owner has chosen to leave it as it is.
 - `assets/download/`: Catalogue PDFs.
 
 ## Forms
@@ -237,7 +252,7 @@ Studio (`sanity/schemaTypes/postType.js`):
 - The slug must be lowercase letters, numbers, and hyphens, so the address shown in the Studio matches the published one.
 - Title, excerpt (80 to 240 characters), category, author, publish date, and at least one body block are required. Alternative text is required on images.
 - A post dated in the future is not published by the website until that date.
-- The most recent post marked as featured is shown as the large card on the blog page.
+- The "Featured Post" switch has no visible effect at present: the listing shows every post as an equal card. The data file still records the first featured post as `lead`, in case a featured layout is wanted later.
 - Search engines use the SEO title and description when set, and fall back to the title and excerpt.
 
 Writing to the dataset from a script (done once, on 24 December 2026, to add the covers and descriptions):
@@ -246,17 +261,19 @@ Writing to the dataset from a script (done once, on 24 December 2026, to add the
 - `sanity exec SCRIPT --with-user-token` only starts Node on the script. The script has to do its own work at the top level, be an `.mjs` file inside `sanity/` so that `sanity/cli` resolves, and call `getCliClient({ apiVersion: "2025-06-01" })`.
 - An image is first uploaded with `client.assets.upload("image", buffer, { filename })`, then linked on the document. The link must be `{ "_type": "reference", "_ref": assetId }`. Writing `ref` instead of `_ref` is accepted by the dataset and leaves the image unused, with `mainImage.asset->url` empty.
 - The public read endpoint (`https://80wtnld7.apicdn.sanity.io/v2025-06-01/data/query/production?query=...`) is cached and lags a little behind writes. Extra query parameters make it return nothing.
+- In GROQ, ordering and other pipe operations go outside the brackets: `*[_type == "post"] | order(publishedAt asc)`. Inside them, the query returns an empty result without an error.
+- Requests from this computer to Sanity fail now and then with a name-lookup error (`ENOTFOUND`). When that happens nothing has been written; retry, or wrap each request in a retry as the temporary scripts did.
 - The public dataset can also be read without logging in. Do not put private content in it.
 
 Cover images:
 
-- Each of the three posts has a 1600x840 cover: a site photo under a darkening gradient, with the Everest lock-up above the bottom edge. They were made with `sharp` from the photos in `assets/images/source/`; the masters are kept in `assets/images/blog/`, named after the post.
+- Each of the three posts has a 1600x840 cover: a plain site photograph, cropped to 1600x840 with `sharp` from the photos in `assets/images/source/` (`passenger-elevator.png`, `maintenance-technician.png`, `commercial-elevator-lobby.png`). The masters are kept in `assets/images/blog/`, named after the post. The blog cards crop the sides and the foot of the picture, so keep nothing important near the edges.
 - The search description of each post was written from its content and kept under 160 characters.
 
 Content still to add in the Studio:
 
 - One slug was typed with a capital letter. It works, because the site lowercases it, but it should be corrected in the Studio.
-- Two of the three published posts ("Preventive Elevator Maintenance: A Guide for Facility Managers" and "When to Modernize an Existing Elevator") are outlines: one opening sentence and five second-level headings with no text under them. They have been live since June 2026. Write them or unpublish them.
+- The two short posts ("Preventive Elevator Maintenance: A Guide for Facility Managers" and "When Should an Existing Elevator Be Modernized?") were outlines until 24 December 2026: the paragraph written for each of their five sections had been saved in the block's `_key` field instead of the span's `text`, so the pages showed empty paragraphs. They are now complete articles of about 1,700 to 1,950 words, built around those sentences and headings, with a question-and-answer section. They contain nothing about the company beyond what the service pages and the FAQ already say. The owner has not yet reviewed the wording.
 
 The Studio at `studio.everestworldlifts.com` is for writing, updating, publishing, deleting, and organizing blog posts. Access is controlled by Sanity authentication and project permissions.
 
@@ -274,13 +291,16 @@ What was checked on 24 December 2026, and what was not:
 
 - Checked: the container is published. Its script loads, reports a page view, and requests `www.googletagmanager.com` and `www.google-analytics.com`. It adds nothing to the page.
 - Not checked: the tags, triggers, and conversions inside the container. For the events above to reach Google Analytics, the container needs a GA4 event tag fired by each custom event. A quote request is best counted as a conversion on the `/thank-you/` page view.
-- The Privacy Policy describes Google Tag Manager and Google Analytics. Any other vendor tag added to the container (for example Meta Pixel) must be added to the policy as well.
+- The Privacy Policy describes Google Tag Manager, Google Analytics, and Microsoft Clarity. Any other vendor tag added to the container (for example Meta Pixel) must be added to the policy as well.
+- The container ID is a public identifier that appears in the page source of every page. It is not a secret and does not belong in an environment variable; no environment variable is needed for analytics in Netlify. Google Analytics itself is configured inside the container, with the measurement ID from the Google Analytics admin, not in Netlify.
+- Microsoft Clarity was not installed in the container at the time of writing. The owner asked whether to add it through Tag Manager or separately. Through Tag Manager is the better route here: no code change or deploy, and it can be paused from one place. Microsoft's own install is Clarity, Settings, Setup, Google Tag Manager, Finish setup, then choose the account and the container. Clarity hides typed fields and drop-downs in every masking mode; its default masking mode is Balanced.
+- The Privacy Policy names Microsoft Clarity since 24 December 2026 (sections 2 and 4), ahead of its installation. If the owner decides not to use it, remove that paragraph; if it is added, nothing further is needed in the policy.
 
 ## Search and Sharing
 
 - Every page sets its own title and description. Titles end with the brand except when that would make them longer than about 64 characters.
 - Every page declares a JPEG share image of 1200x630 pixels, `twitter:card`, and a canonical address.
-- Structured data is a JSON-LD graph on every page: the business (address, opening hours, contact points, area served) and the website, plus breadcrumbs on product and service pages, the questions and answers on the FAQ page, and the article on blog posts.
+- Structured data is a JSON-LD graph on every page: the business (with the complete company logo as its logo, the address, opening hours, contact points, area served) and the website, plus breadcrumbs on product and service pages, the questions and answers on the FAQ page, and the article on blog posts.
 - `thank-you` and `404` are `noindex` and are left out of the sitemap. The sitemap carries a last-modified date for posts.
 - The sitemap is `src/sitemap.njk`, published at `https://www.everestworldlifts.com/sitemap.xml` and declared in `robots.txt`. The version built from the December 2026 code lists 32 lowercase addresses, one for every page that may be indexed.
 - Google Search Console: after deploying, add `https://www.everestworldlifts.com/sitemap.xml` under **Sitemaps**. The property must be the `www` address (URL-prefix property with `https://www.everestworldlifts.com`, or a Domain property). A property registered on the bare domain is a different site to Google, and `https://everestworldlifts.com/sitemap.xml` redirects to the `www` address.
@@ -293,9 +313,9 @@ Use local assets wherever possible. Avoid relying on remote image or CDN URLs in
 When replacing or adding imagery:
 
 - Put the original in `assets/images/source/` with a descriptive filename, then run `npm run images`.
-- The brand files (`everest-mark.png`, the favicons, the home-screen icons, and `og-default.jpg`) are generated from `everest-logo.png` and the hero photo, so replace those originals rather than the generated files.
+- The favicons, the home-screen icons, and `og-default.jpg` are generated from `everest-logo.png` and the hero photo at every build, so replace those originals rather than the generated files. Changing the generated files alone does not last: Netlify's build regenerates them.
+- To change how the icons are made, edit step 2 of `scripts/optimize-images.mjs`. Do not flatten the tab icons: on a transparent canvas that turns the background black.
 - Add meaningful alt text in templates or data files.
-- To replace the favicons with the company's own artwork, replace the generated files in `assets/images/brand/` and remove the matching step from `scripts/optimize-images.mjs`.
 
 ## Deployment Notes
 
@@ -350,6 +370,8 @@ How the December 2026 layout work was checked, for anyone repeating it:
 - Every built page was loaded in headless Chrome at 320, 390, 620, 621, 768, 1024, 1100, and 1366 px and measured for sideways scrolling, text that is clipped or overlapping, content hidden under the fixed header, header parts colliding or running off-screen, controls under 40 px, broken images, unlabelled form fields, and script errors. The scripts for this were temporary and are not in the repository.
 - Pages were then viewed as screenshots at phone, tablet, and desktop widths.
 - Measuring alone is not enough. The fixed header, the collapsed menu, closed FAQ answers, and links hidden from assistive technology all looked like faults to a script and were not, while a menu button pushed off-screen on 360 px phones did not show up as one and was only caught by measuring the header against the screen width.
+- After the header was restored on 24 December 2026, every page was loaded at 320, 360, 390, 620, 768, 900, 901, 1024, 1100, and 1366 px and checked for sideways scrolling and for content running past the edge of the screen. None was found.
+- After the blank button was fixed on 24 December 2026, every button and button-like link on every page was loaded in headless Chrome at 390, 880, and 1366 px and the contrast of its lettering against its own background was calculated (99 page loads, 1,077 buttons). Only the home hero's "Explore products" button was reported, wrongly: it has white lettering over the dark hero photograph, which a contrast calculation cannot see. A picture confirmed that it reads well. The same measurement cannot see letter weight either, so the letter weight of every button was read from the browser as well. The scripts were temporary and are not in the repository.
 
 ## Current Known Gaps and Pending Business Inputs
 
@@ -358,11 +380,10 @@ For the owner:
 - Review the wording on the new product pages, service pages, and FAQ answers. They are general descriptions with no capacities, speeds, or prices, and they need a business check before or soon after publishing.
 - Review the Privacy Policy. It was updated for analytics and the removed data deletion page, and its effective date is now 24 December 2026. Legal wording should get a qualified review.
 - Set up the Google Analytics tags for the custom events described under Analytics.
-- Write, or unpublish, the two posts that are still outlines (see under Blog and Studio Behavior).
-- Decide which Fuji logo the website should show: the red one it has always used (now rebuilt), or the manufacturer's current blue logo, the one in the 2025 Fuji catalogue. The blue one is ready at `assets/images/brand/fuji-japan-logo.png` and unused. Switching to it also means changing the image address, its declared size (1246x599), and the caption, because it reads "Elevator & Escalator" rather than "Elevators".
-- The Mitsubishi logo is a low-resolution file and looks soft beside the others. A vector or high-resolution original is wanted; failing that, it can be rebuilt from the existing file the way the Fuji logo was.
-- After deploying, submit the sitemap in Google Search Console (the address is under Search and Sharing).
-- The December 2026 work is merged into `main` on the owner's computer but not pushed. `main` has to be pushed before Netlify publishes it. Check in Netlify that `main` is the production branch; it is assumed because it is the repository's default branch.
+- Read the two articles completed on 24 December 2026 and say whether any wording should change.
+- The restored logo, header and lettering are committed on the branch `restore-original-design`, not merged into `main`, not pushed, and not deployed. Say when they should be merged and pushed.
+- The Privacy Policy already names Microsoft Clarity, which is not installed yet. Add it through Tag Manager, or say so and have that paragraph removed.
+- After the restored version is deployed, submit the sitemap in Google Search Console if that has not been done (the address is under Search and Sharing).
 - The Facebook link in the footer is still a share link, not the company page. The address of the real page is needed to link it. Until then it is deliberately not listed as an official profile in the structured data.
 - The Mitsubishi catalogue is a 54 MB PDF. Compressing it would make it much quicker to download.
 - Project photographs are best-effort location imagery. The credits name the sources but not always the author and licence, which the Wikimedia and news sources normally require. Replace them with company-owned photographs when available, or complete the credits.
@@ -383,6 +404,7 @@ Still awaiting from earlier:
 - Use focused edits that match the existing Eleventy/Nunjucks/CSS patterns.
 - Use `src/_data/site.js` for reusable company/contact/navigation data instead of hard-coding repeated values.
 - Keep public pages accessible, mobile-friendly, and fast.
+- Keep the look the owner approved (see Look and Feel). Change behaviour and content when asked; do not restyle.
 - Avoid adding new dependencies unless they clearly reduce complexity or are explicitly requested.
 - Keep secrets out of files and responses.
 - If a task changes the project state, update this handoff before finishing.
@@ -393,7 +415,8 @@ Patterns that are easy to get wrong here:
 - Bracket a fallback before `| safe` in `eleventyComputed`: `{{ (a or b) | safe }}`. The validator rejects pages that were escaped twice, but only a build against real Sanity content showed this fault, because the starter articles have no value to fall back from.
 - Inside a paginated template, use `allPosts` rather than `posts` when the whole list is needed.
 - The header is fixed and 92 px high (84 px below 620 px). A new first section needs `margin-top: var(--header-height)`.
-- On phones the header shows a call button in place of the phone number, because the number does not fit beside the logo. Check any new header content at 320 px.
+- Do not add anything to the header bar without the owner's agreement (see Look and Feel). If anything is added, check it at 320 px, where there is room for the logo and the menu button and little else.
+- `npm run dev` needs restarting in two cases: after `.eleventy.js` is edited, which it does not reload, and after blog content is changed in Sanity. A preview that has been running for a while can lose its connection to Sanity and then quietly keeps serving the posts saved in `tmp/sanity-posts-cache.json` (its output shows "Unable to load Sanity posts"). Stopping the background task can leave the preview processes running; end them by process number before starting a new one, or the new one takes another port.
 
 ## Handoff Update Checklist
 
@@ -412,5 +435,6 @@ Recent important milestones:
 - `studio.everestworldlifts.com` is functional.
 - Sanity-to-Netlify automatic publishing was connected.
 - A Facebook-compliance data deletion instructions page was added and deployed.
-- 24 December 2026: layout, search, sharing, and call-to-action review carried out. The site-wide serif font fault was fixed; the header and footer were rebuilt for phones, including a sticky contact bar; WhatsApp links with a prefilled message were added; a product page and a service page were added for each product and service; the FAQ moved to data with new answers; Google Tag Manager was added; share images, favicons, and structured data were added; the blog fallback was made safe for production builds; the Studio gained validation rules; cache rules were corrected; the data deletion page was removed; the project years now follow the current year. These changes were complete and verified locally, and were committed later that day as `5d043c9`.
-- 24 December 2026, later: cover images and search descriptions were added to the three posts in Sanity (so those are live already); a share-image fault on posts and product pages was fixed and the validator now catches it; the red Fuji logo was rebuilt and its declared size corrected; the manufacturer's current blue Fuji logo was prepared as an unused file; the sitemap template was tidied. The review itself is commit `5d043c9`; these later changes followed in a second commit, and both were merged into `main` on 24 December 2026. Nothing had been pushed or deployed at the time of writing.
+- 24 December 2026: layout, search, sharing, and call-to-action review carried out. The site-wide lettering was switched to sans-serif and the header and footer were rebuilt for phones, including a sticky contact bar (the lettering and the header were later put back as they were, see the next entry); WhatsApp links with a prefilled message were added; a product page and a service page were added for each product and service; the FAQ moved to data with new answers; Google Tag Manager was added; share images, favicons, and structured data were added; the blog fallback was made safe for production builds; the Studio gained validation rules; cache rules were corrected; the data deletion page was removed; the project years now follow the current year. These changes were complete and verified locally, and were committed later that day as `5d043c9`.
+- 24 December 2026, later: cover images and search descriptions were added to the three posts in Sanity (so those are live already); a share-image fault on posts and product pages was fixed and the validator now catches it; the red Fuji logo was rebuilt and its declared size corrected; the manufacturer's current blue Fuji logo was prepared as an unused file; the sitemap template was tidied. The review itself is commit `5d043c9`; these later changes followed in a second commit (`25b834a`), and both were pushed later that day.
+- 24 December 2026, evening: the owner, seeing the new version live, rejected its sans-serif lettering and its bare-triangles logo and asked for the original logo back. The original logo, the header contents (logo and navigation only, with "Home" restored) and the serif lettering were put back in the working tree; the header now measures the same as the first version at every screen width. The two outline articles were written and published. The three cover images were remade with the site's own logo group. The owner chose to keep the red Fuji logo and the Mitsubishi logo, so the unused blue Fuji file was removed. At the owner's request, Microsoft Clarity was named in the Privacy Policy, the underline was removed from every link on the site, and the browser-tab and home-screen icons were put back to the complete company logo. The owner then found the blog page poor at a window width of about 880 px: the featured card's label had stretched into a bar and the covers looked wrong in the cards. The blog page went back to equal cards, the covers became plain photographs, and the icon links gained a version in their address so that browsers fetch the new tab icon. Every page was then checked at 880, 1366, and 390 px for labels, links, or buttons stretched out of shape, and none was found. The owner then noticed that "Request a quote" at the foot of an article was a blank red button. The lettering of that button and of the footer's WhatsApp button was restored (see "Buttons keep their own colours" under Look and Feel), and the lettering of every button on every page was measured afterwards and found readable. At the time of writing, the work in this entry is committed on the branch `restore-original-design` and is not merged, pushed, or deployed.

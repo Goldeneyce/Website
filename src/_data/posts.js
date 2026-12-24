@@ -50,7 +50,8 @@ function prepare(posts) {
     return {
       ...post,
       pageTitle: seoTitle.length + BRAND_SUFFIX.length <= 64 ? seoTitle + BRAND_SUFFIX : seoTitle,
-      // The most recent featured post gets the large card on the blog listing.
+      // The first post marked "Featured Post" in the Studio. The listing shows every
+      // post as an equal card, so nothing depends on this at present.
       lead: post === lead,
       // Netlify serves public URLs in lowercase and redirects mixed-case ones, so
       // pages are always published at the lowercase form of the Studio slug.

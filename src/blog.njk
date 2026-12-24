@@ -15,11 +15,10 @@ heroImage: /assets/images/site/maintenance-technician.webp
     {% if posts.length %}
       <div class="blog-grid">
         {% for post in posts %}
-          {# The most recent post marked "Featured Post" in the Studio gets the large card. #}
-          <article class="blog-card{% if post.lead %} blog-card-featured{% endif %}">
+          {# Equal cards, picture above text, as on the first version of the site. #}
+          <article class="blog-card">
             <a class="blog-card-image" href="/blog/{{ post.slug }}/" tabindex="-1" aria-hidden="true"><img src="{{ post.imageUrl }}" alt="" loading="lazy"></a>
             <div class="blog-card-content">
-              {% if post.lead %}<span class="blog-flag">Featured</span>{% endif %}
               <p class="blog-meta"><span>{{ post.category or "Elevator insights" }}</span><time datetime="{{ post.publishedAt }}">{{ post.publishedAt | readableDate }}</time></p>
               <h2><a href="/blog/{{ post.slug }}/">{{ post.title }}</a></h2>
               <p>{{ post.excerpt }}</p>

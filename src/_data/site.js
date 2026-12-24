@@ -52,6 +52,7 @@ module.exports = {
     },
   ],
   navigation: [
+    { key: "home", label: "Home", url: "/" },
     { key: "about", label: "About", url: "/about/" },
     { key: "products", label: "Products", url: "/products/" },
     { key: "services", label: "Services", url: "/services/" },

@@ -13,6 +13,10 @@ The production build is written to `_site/`.
 
 Company details, contact numbers, opening hours, and navigation are kept in `src/_data/site.js`. Products, services, FAQs, and projects are data files in the same folder, so most content changes need no template edits.
 
+### Keep the site's look
+
+The site is deliberately shown in the browser's standard serif lettering, the header shows the complete company logo with the name "EverestWorldLifts", and the header holds nothing besides the logo and the menu. This is the look the owner has approved. When changing the site, change behaviour and content rather than appearance, and compare against the first published version if in doubt. The lettering comes from `body` being listed in the `font: inherit` rule at the top of `src/assets/css/style.css`; leave it there. Links are not underlined anywhere: a link inside running text is shown in red and bold instead. A button keeps its own lettering colour wherever it is placed, which is why the button rules in the stylesheet are written as `.btn.btn-primary` and so on. Keep that form: written as a plain `.btn-primary`, the link colour of the article or the footer reaches the button and its label disappears. The browser-tab and home-screen icons carry the same complete company logo; they are generated from `everest-logo.png` at every build. Their addresses carry a version (`?v=2`) because browsers cache tab icons: if you ever replace an icon image, raise that version in `src/_includes/layouts/base.njk` and `src/site.webmanifest`.
+
 ## Netlify
 
 Connect this repository to Netlify. The included `netlify.toml` configures:
@@ -26,7 +30,7 @@ After the first deploy, submit the contact form once and confirm the `contact` f
 
 ## Analytics
 
-Google Tag Manager container `GTM-W6P4857T` is added on every page. The site pushes three custom events to the data layer that the container can use for triggers: `contact_click` (phone, WhatsApp, and email links), `file_download` (catalogue links), and `form_submit`. For these to appear in Google Analytics, add a GA4 event tag for each in the container. The container ID is set in `src/_data/site.js`.
+Google Tag Manager container `GTM-W6P4857T` is added on every page. The site pushes three custom events to the data layer that the container can use for triggers: `contact_click` (phone, WhatsApp, and email links), `file_download` (catalogue links), and `form_submit`. For these to appear in Google Analytics, add a GA4 event tag for each in the container. The container ID is set in `src/_data/site.js`. No environment variable is needed for analytics in Netlify: the container ID is public, and Google Analytics is configured inside the container. The Privacy Policy also names Microsoft Clarity, a session-recording tool to be added through the same container. If you decide not to use it, remove that paragraph from the policy.
 
 ## Sanity Blog and Editorial Studio
 
@@ -93,8 +97,7 @@ The sitemap is built from the pages by `src/sitemap.njk` and published at `/site
 - The wording of the product pages, service pages, and FAQ answers in `src/_data/products.js`, `services.js`, and `faq.js`, which are general descriptions with no capacities, speeds, or prices
 - The Privacy Policy, which should receive a qualified review
 - The address of the company's Facebook page, so the footer can link to it instead of a share link
-- Which Fuji logo to show: the red one the site has always used (`assets/images/brand/japan-fuji-logo.png`), or the manufacturer's current blue logo from the 2025 catalogue, prepared as `assets/images/brand/fuji-japan-logo.png` and not yet used
-- Two of the three blog posts are outlines with headings and no text under them. Write them or unpublish them in the Studio
+- The wording of the two articles completed in December 2026 ("Preventive Elevator Maintenance: A Guide for Facility Managers" and "When Should an Existing Elevator Be Modernized?"), which are general guidance and need a business read-through
 
 ## Quality Checks
 

@@ -192,7 +192,7 @@ function buildStructuredData({
       "@id": `${siteData.url}/#business`,
       name: siteData.name,
       url: `${siteData.url}/`,
-      logo: absolutize("/assets/images/brand/everest-mark.png"),
+      logo: absolutize("/assets/images/brand/everest-logo.png"),
       image: absolutize("/assets/images/brand/everest-logo.png"),
       description: siteData.description,
       foundingDate: "2006-06",

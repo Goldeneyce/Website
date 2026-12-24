@@ -36,105 +36,32 @@ await Promise.all(
   }),
 );
 
-// 2. Brand mark and icons. The full logo is a tall lockup (triangle, wordmark,
-//    triangle), which is unreadable at icon sizes, so the two triangles are
-//    restacked on a square canvas.
-const { data: logoPixels, info: logo } = await sharp(logoPath)
-  .ensureAlpha()
-  .raw()
-  .toBuffer({ resolveWithObject: true });
-
-function triangleBounds(yFrom, yTo) {
-  let left = logo.width;
-  let top = logo.height;
-  let right = 0;
-  let bottom = 0;
-  for (let y = yFrom; y < yTo; y++) {
-    for (let x = 0; x < logo.width; x++) {
-      const offset = (y * logo.width + x) * 4;
-      const [red, green, blue, alpha] = logoPixels.subarray(offset, offset + 4);
-      if (alpha > 128 && red > 200 && green < 90 && blue < 90) {
-        if (x < left) left = x;
-        if (x > right) right = x;
-        if (y < top) top = y;
-        if (y > bottom) bottom = y;
-      }
-    }
-  }
-  if (right <= left) throw new Error(`No red triangle found in ${logoPath} between rows ${yFrom} and ${yTo}`);
-  return { left, top, width: right - left + 1, height: bottom - top + 1 };
-}
-
-const TRIANGLE_HEIGHT = 240;
-const MARK_PADDING = 16;
-const MARK_GAP = 26;
-
-async function triangle(bounds) {
-  const image = await sharp(logoPath)
-    .extract(bounds)
-    .resize({ height: TRIANGLE_HEIGHT })
-    .png()
-    .toBuffer();
-  return { image, ...(await sharp(image).metadata()) };
-}
-
-const upperBounds = triangleBounds(0, Math.floor(logo.height / 2));
-const lowerBounds = triangleBounds(Math.floor(logo.height / 2), logo.height);
-const upper = await triangle(upperBounds);
-const lower = await triangle(lowerBounds);
-
-// The mark is cropped to its content so it renders at a useful size in the header.
-const markSize = {
-  width: Math.max(upper.width, lower.width) + 2 * MARK_PADDING,
-  height: upper.height + MARK_GAP + lower.height + 2 * MARK_PADDING,
-};
-const markPath = path.join(brandDirectory, "everest-mark.png");
-await sharp({
-  create: { ...markSize, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
-})
-  .composite([
-    {
-      input: upper.image,
-      left: Math.round((markSize.width - upper.width) / 2),
-      top: MARK_PADDING,
-    },
-    {
-      input: lower.image,
-      left: Math.round((markSize.width - lower.width) / 2),
-      top: MARK_PADDING + upper.height + MARK_GAP,
-    },
-  ])
-  .png({ compressionLevel: 9 })
-  .toFile(markPath);
-
-const mark = await sharp(markPath).png().toBuffer();
-const peak = await sharp(logoPath).extract(upperBounds).png().toBuffer();
+// 2. Icons. Every icon carries the complete company logo, as the first version of
+//    the site did. The logo is tall, so each icon fits it by height and centres it.
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
 const WHITE = { r: 255, g: 255, b: 255, alpha: 1 };
 
-async function squareIcon(input, background, size, file) {
-  // The shape is fitted inside 84% of the canvas so it keeps some breathing room.
-  const inner = Math.round(size * 0.84);
-  const inset = await sharp(input)
-    .resize(inner, inner, { fit: "contain", background: TRANSPARENT })
-    .png()
-    .toBuffer();
-  const { width, height } = await sharp(inset).metadata();
-  await sharp({ create: { width: size, height: size, channels: 4, background } })
-    .composite([{ input: inset, left: (size - width) >> 1, top: (size - height) >> 1 }])
-    .flatten({ background })
-    .png({ compressionLevel: 9 })
-    .toFile(path.join(brandDirectory, file));
+async function logoIcon(background, size, fill, file) {
+  const height = Math.round(size * fill);
+  const logo = await sharp(logoPath).resize({ height, kernel: "lanczos3" }).png().toBuffer();
+  const { width } = await sharp(logo).metadata();
+  let icon = sharp({ create: { width: size, height: size, channels: 4, background } }).composite([
+    { input: logo, left: (size - width) >> 1, top: (size - height) >> 1 },
+  ]);
+  // Opaque icons are flattened so that they carry no transparency at all. Tab icons
+  // are not: flattening a transparent canvas turns it black.
+  if (background.alpha === 1) icon = icon.flatten({ background });
+  await icon.png({ compressionLevel: 9 }).toFile(path.join(brandDirectory, file));
 }
 
-// Tab icons use the single upper triangle: at 16px and 32px the full pair of
-// triangles merges into an unreadable shape. Home-screen icons show the full mark
-// and are opaque, because iOS and Android paint transparent areas black.
-await squareIcon(peak, TRANSPARENT, 32, "favicon-32x32.png");
-await squareIcon(peak, TRANSPARENT, 16, "favicon-16x16.png");
-await squareIcon(mark, WHITE, 180, "apple-touch-icon.png");
-await squareIcon(mark, WHITE, 192, "icon-192.png");
-await squareIcon(mark, WHITE, 512, "icon-512.png");
+// Tab icons give the logo the full height of the canvas, because at 16 px and
+// 32 px it needs every pixel. Home-screen icons keep a margin and are opaque,
+// because iOS and Android paint transparent areas black.
+await logoIcon(TRANSPARENT, 32, 1, "favicon-32x32.png");
+await logoIcon(TRANSPARENT, 16, 1, "favicon-16x16.png");
+await logoIcon(WHITE, 180, 0.86, "apple-touch-icon.png");
+await logoIcon(WHITE, 192, 0.86, "icon-192.png");
+await logoIcon(WHITE, 512, 0.86, "icon-512.png");
 
 // 3. Default share image: the logo on a light panel beside the hero photograph.
 // The wordmark is part of the logo image, so no fonts are needed at build time.
@@ -164,5 +91,5 @@ await sharp({
   .toFile(path.join(shareDirectory, "og-default.jpg"));
 
 console.log(
-  `Optimized ${sourceImages.length} local site images, ${sourceImages.length} share images, the default share image, and the brand mark and icons.`,
+  `Optimized ${sourceImages.length} local site images, ${sourceImages.length} share images, the default share image, and the icons.`,
 );

@@ -8,9 +8,11 @@
     {% if noindex %}<meta name="robots" content="noindex">{% endif %}
     <meta name="theme-color" content="#b9141b">
     <link rel="canonical" href="{{ site.url }}{{ page.url }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/brand/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
+    {# Browsers keep tab icons cached by address, so each address carries a version.
+       Raise it whenever an icon image is replaced, or visitors keep seeing the old one. #}
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32x32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/brand/favicon-16x16.png?v=2">
+    <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png?v=2">
     <link rel="manifest" href="/site.webmanifest">
     {% if heroImage %}<link rel="preload" as="image" href="{{ heroImage }}" fetchpriority="high">{% endif %}
     {# Social share image: a JPEG at 1200x630, because WebP is rejected by some platforms. #}

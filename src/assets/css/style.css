@@ -18,10 +18,14 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-height) + 1rem); }
 body { margin: 0; color: var(--text); font-family: "Segoe UI", Arial, sans-serif; font-size: 1.0625rem; line-height: 1.72; background: var(--white); }
-/* Form controls only: listing `body` here would reset the body font set on the line above. */
-button, input, textarea, select { font: inherit; }
+/* The whole page takes the browser's standard serif lettering through this line, as it
+   always has. That is the look the owner wants for the site: leaving `body` out switches
+   everything to the sans-serif named on the line above. */
+body, button, input, textarea, select { font: inherit; }
 img { display: block; max-width: 100%; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+/* Links carry no underline anywhere, as the owner wants. A link inside running text is
+   marked out by the link colour and weight instead (see the rules further down). */
+a { color: inherit; text-decoration: none; }
 button { cursor: pointer; }
 h1, h2, h3, p { margin-top: 0; }
 h1, h2, h3 { color: var(--ink); line-height: 1.15; }
@@ -42,30 +46,23 @@ h3 { font-size: 1.35rem; }
 /* Header */
 .site-header { position: fixed; z-index: 1000; inset: 0 0 auto; height: var(--header-height); background: rgba(255,255,255,0.97); border-bottom: 1px solid rgba(0,0,0,0.08); }
 .header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-/* The navigation comes after its toggle in the page order; this restores its place on wide screens. */
-.logo { order: 1; display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; color: var(--ink); text-decoration: none; }
-.logo img { width: auto; height: 42px; object-fit: contain; }
+.logo { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; color: var(--ink); text-decoration: none; }
+.logo img { width: 54px; height: 54px; object-fit: contain; }
 .logo-copy { display: flex; flex-direction: column; }
-.logo-text { font-size: clamp(1.2rem, 2.5vw, 1.65rem); font-weight: 800; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; }
+.logo-text { font-size: clamp(1.2rem, 2.5vw, 1.65rem); font-weight: 800; line-height: 1; letter-spacing: -0.06em; }
 .logo-text span, .footer-brand span { color: var(--red); }
 .logo-slogan { margin-top: 0.3rem; color: var(--red); font-size: 0.72rem; font-weight: 700; font-style: italic; }
-.nav-menu { order: 2; }
-.nav-menu ul { display: flex; align-items: center; gap: clamp(0.75rem, 1.5vw, 1.25rem); margin: 0; padding: 0; list-style: none; }
+/* The padding beside each label widens its click area. The gap is narrower by the same
+   amount, so the labels sit as far apart as before. */
+.nav-menu ul { display: flex; align-items: center; gap: 0.65rem; margin: 0; padding: 0; list-style: none; }
 .nav-menu ul a { padding: 0.6rem 0.25rem; color: var(--ink); font-size: 0.96rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .nav-menu ul a:hover, .nav-menu ul a[aria-current="page"] { color: var(--red); }
-.header-actions { order: 3; display: flex; align-items: center; gap: 1.1rem; flex-shrink: 0; }
-.header-phone { display: flex; flex-direction: column; padding: 0.35rem 0; line-height: 1.25; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 0.98rem; white-space: nowrap; }
-.header-phone:hover { color: var(--red); }
-.header-phone small { color: var(--muted); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .nav-toggle { display: none; width: 48px; height: 48px; padding: 12px; border: 0; background: transparent; }
 .nav-toggle-bars { display: block; }
 .nav-toggle-bars span { display: block; height: 2px; margin: 5px 0; background: var(--ink); transition: transform 0.2s ease, opacity 0.2s ease; }
 .nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-/* Stands in for the phone number on small phones, where it does not fit beside the logo. */
-.header-call { display: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--white); background: var(--red); }
-.header-call:hover { background: var(--red-dark); }
 /* Contact actions for the collapsed menu; hidden while the full menu is showing. */
 .nav-extra { display: none; }
 
@@ -85,13 +82,16 @@ h3 { font-size: 1.35rem; }
 .button-group { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; margin-top: 2rem; }
 .btn { display: inline-flex; flex-direction: column; justify-content: center; align-items: center; min-height: 50px; padding: 0.85rem 1.3rem; border: 2px solid transparent; border-radius: 999px; font-size: 0.84rem; font-weight: 800; letter-spacing: 0.08em; line-height: 1.25; text-transform: uppercase; text-decoration: none; text-align: center; transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease; }
 .btn:hover { transform: translateY(-2px); }
-.btn-primary { color: var(--white); background: var(--red); border-color: var(--red); }
-.btn-primary:hover { background: var(--red-dark); border-color: var(--red-dark); }
-.btn-secondary { color: var(--white); border-color: var(--white); }
-.btn-secondary:hover { color: var(--ink); background: var(--white); }
-.btn-dark { color: var(--white); background: var(--ink); border-color: var(--ink); }
-.btn-whatsapp { color: var(--ink); background: var(--whatsapp); border-color: var(--whatsapp); }
-.btn-whatsapp:hover { background: var(--whatsapp-dark); border-color: var(--whatsapp-dark); }
+/* Each variant names `.btn` twice on purpose. That keeps it above the rules that colour the
+   ordinary links of a section (article text, the footer), so a button placed in such a section
+   keeps its own label colour. */
+.btn.btn-primary { color: var(--white); background: var(--red); border-color: var(--red); }
+.btn.btn-primary:hover { background: var(--red-dark); border-color: var(--red-dark); }
+.btn.btn-secondary { color: var(--white); border-color: var(--white); }
+.btn.btn-secondary:hover { color: var(--ink); background: var(--white); }
+.btn.btn-dark { color: var(--white); background: var(--ink); border-color: var(--ink); }
+.btn.btn-whatsapp { color: var(--ink); background: var(--whatsapp); border-color: var(--whatsapp); }
+.btn.btn-whatsapp:hover { background: var(--whatsapp-dark); border-color: var(--whatsapp-dark); }
 .btn-small { min-height: 42px; padding: 0.6rem 1.05rem; }
 .centered-action { margin-top: 2.5rem; text-align: center; }
 .text-link { display: inline-block; padding: 0.15rem 0; color: var(--red); font-weight: 800; }
@@ -250,6 +250,7 @@ a.info-card:hover { transform: translateY(-3px); border-color: var(--red); box-s
 .project-note p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.94rem; line-height: 1.55; }
 .project-credits { margin-top: 1.25rem; color: var(--muted); font-size: 0.85rem; }
 .project-credits ul { margin: 0.4rem 0 0; padding-left: 1.3rem; }
+.project-credits a { color: var(--red); font-weight: 700; }
 .project-reference { margin-top: 3rem; padding: clamp(2rem, 5vw, 4rem); display: flex; justify-content: space-between; align-items: center; gap: 2rem; border-radius: var(--radius); background: var(--ink); color: var(--white); }
 .project-reference h2 { margin-bottom: 0.7rem; color: var(--white); }
 .project-reference p:last-child { max-width: 680px; margin-bottom: 0; color: rgba(255,255,255,0.78); }
@@ -290,6 +291,7 @@ a.info-card:hover { transform: translateY(-3px); border-color: var(--red); box-s
 .form-hint.is-error { color: var(--red); font-weight: 700; }
 .form-optional { color: var(--muted); font-weight: 400; }
 .form-note { color: var(--muted); font-size: 0.9rem; }
+.form-note a { color: var(--red); font-weight: 700; }
 .hidden-field { display: none; }
 .map-section { background: var(--surface); }
 .map-section iframe { display: block; width: 100%; height: 430px; border: 0; }
@@ -313,12 +315,6 @@ a.info-card:hover { transform: translateY(-3px); border-color: var(--red); box-s
 .blog-card-content { padding: 1.7rem; }
 .blog-card h2, .blog-card h3 { font-size: 1.5rem; }
 .blog-card h2 a, .blog-card h3 a { text-decoration: none; }
-.blog-card-featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-.blog-card-featured .blog-card-image { height: 100%; }
-.blog-card-featured .blog-card-image img { height: 100%; min-height: 320px; }
-.blog-card-featured .blog-card-content { display: flex; flex-direction: column; justify-content: center; }
-.blog-card-featured h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
-.blog-flag { display: inline-block; margin: 0 0 0.8rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--surface); color: var(--red); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .post-date { color: var(--red); font-size: 0.82rem; font-weight: 800; text-transform: uppercase; }
 .blog-meta { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; color: var(--muted); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .blog-meta span { color: var(--red); }
@@ -333,19 +329,21 @@ a.info-card:hover { transform: translateY(-3px); border-color: var(--red); box-s
 .article-body h2, .article-body h3 { margin-top: 2.5rem; }
 /* The page-wide scroll padding (html) already clears the fixed header; this adds breathing room. */
 .article-body h2 { scroll-margin-top: 1.5rem; }
-.article-body p, .article-body li { max-width: 72ch; }
 .article-body blockquote { margin: 2rem 0; padding-left: 1.5rem; border-left: 3px solid var(--red); color: var(--ink); font-size: 1.25rem; }
 .article-hero-image { width: min(1120px, calc(100% - 2rem)); margin: -3rem auto 0; position: relative; }
 .article-hero-image img { width: 100%; max-height: 620px; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow); }
 .article-hero-image figcaption, .article-body-image figcaption { margin-top: 0.6rem; color: var(--muted); font-size: 0.82rem; text-align: center; }
 .article-body-image { margin: 2.5rem 0; }
 .article-body-image img { width: 100%; border-radius: var(--radius); }
-.article-body a { color: var(--red); font-weight: 700; }
+/* Links inside the running text of an article. The buttons in the closing call to action are
+   left out so that they keep their own weight. `:where()` adds no weight to this rule, so the
+   contents list and the share links below still take their own styling, as before. */
+.article-body a:where(:not(.btn)) { color: var(--red); font-weight: 700; }
 .article-toc { margin: 0 0 2.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .article-toc h2 { margin-top: 0; margin-bottom: 0.6rem; font-size: 1.15rem; }
 .article-toc ol { margin: 0; padding-left: 1.3rem; }
 .article-toc li { margin-bottom: 0; }
-.article-toc a { display: inline-block; padding: 0.15rem 0; font-weight: 400; }
+.article-toc a { display: inline-block; padding: 0.15rem 0; color: var(--red); font-weight: 400; }
 .share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .share-row > span { margin-right: 0.25rem; color: var(--muted); font-size: 0.9rem; font-weight: 700; }
 .share-row a { padding: 0.5rem 1rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 0.86rem; font-weight: 700; text-decoration: none; }
@@ -364,8 +362,7 @@ a.info-card:hover { transform: translateY(-3px); border-color: var(--red); box-s
 /* Footer */
 .site-footer { color: rgba(255,255,255,0.82); background: var(--ink); }
 .footer-content { display: grid; grid-template-columns: 1.25fr 0.7fr 0.75fr 1.3fr; gap: 2.5rem; padding: 4.5rem 0; }
-.footer-brand { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; color: var(--white); font-size: 1.8rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
-.footer-brand img { width: auto; height: 34px; }
+.footer-brand { margin-bottom: 1rem; color: var(--white); font-size: 1.8rem; font-weight: 800; letter-spacing: -0.06em; }
 .site-footer h2 { color: var(--white); font-size: 1.15rem; }
 .footer-links { margin: 0; padding: 0; list-style: none; }
 .footer-links li { margin-bottom: 0.25rem; }
@@ -391,8 +388,12 @@ a.info-card:hover { transform: translateY(-3px); border-color: var(--red); box-s
 .action-bar-link-quote { color: var(--white); background: var(--red); border-color: var(--red); }
 
 @media (max-width: 1024px) {
+  .mobile-action-bar { display: grid; }
+  .site-footer { padding-bottom: 74px; }
+}
+
+@media (max-width: 900px) {
   .nav-toggle { display: block; }
-  .header-cta { display: none; }
   .nav-menu { position: fixed; inset: var(--header-height) 0 auto; display: none; max-height: calc(100vh - var(--header-height)); overflow-y: auto; padding: 0.75rem 1rem 1.25rem; background: var(--white); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
   .nav-menu.is-open { display: block; }
   .nav-menu ul { flex-direction: column; align-items: stretch; gap: 0; }
@@ -402,15 +403,6 @@ a.info-card:hover { transform: translateY(-3px); border-color: var(--red); box-s
   .nav-extra-link span { color: var(--muted); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
   .nav-extra-emergency { color: var(--red); }
   .nav-extra .btn { display: flex; margin: 0.35rem 0.9rem 0; }
-  .mobile-action-bar { display: grid; }
-  .site-footer { padding-bottom: 74px; }
-}
-
-@media (max-width: 1199px) and (min-width: 1025px) {
-  .header-phone { display: none; }
-}
-
-@media (max-width: 900px) {
   .card-grid, .image-card-grid, .product-grid, .blog-grid, .process-grid, .detail-cards, .related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .projects-hero-grid { min-height: auto; grid-template-columns: 1fr; }
   .projects-hero-copy { padding-bottom: 1rem; }
@@ -434,22 +426,15 @@ a.info-card:hover { transform: translateY(-3px); border-color: var(--red); box-s
   :root { --header-height: 84px; }
   body { font-size: 1.04rem; }
   .logo { gap: 0.5rem; }
-  .logo img { height: 36px; }
+  .logo img { width: 42px; height: 42px; }
   .logo-text { font-size: 1.05rem; }
   .logo-slogan { margin-top: 0.25rem; font-size: 0.58rem; }
-  /* The phone number does not fit beside the logo here, so a call button takes its place. */
-  .header-inner { gap: 0.75rem; }
-  .header-actions { gap: 0.3rem; }
-  .header-phone { display: none; }
-  .header-call { display: grid; }
   .hero { min-height: 560px; }
   .hero-compact { min-height: 440px; }
   .hero-slim { min-height: 340px; }
   .hero-overlay { background: rgba(5,5,5,0.7); }
   .button-group .btn { width: 100%; }
   .card-grid, .image-card-grid, .product-grid, .blog-grid, .process-grid, .values-grid, .policy-grid, .detail-cards, .related-grid { grid-template-columns: 1fr; }
-  .blog-card-featured { grid-template-columns: 1fr; }
-  .blog-card-featured .blog-card-image img { min-height: 0; height: 240px; }
   .check-list-columns { grid-template-columns: 1fr; }
   .split-feature img { min-height: 0; }
   .track-record-grid { grid-template-columns: 1fr; }
