@@ -75,6 +75,17 @@ for (const file of pages) {
     (match) => match[1],
   );
 
+  // The style sheet and the script keep their file names, and the site's first version told
+  // browsers to keep them for a year. Their addresses must therefore change with their
+  // contents, which the "versioned" filter in .eleventy.js arranges.
+  for (const reference of references) {
+    if (/^\/assets\/(css|js)\//.test(reference) && !/\?v=[0-9a-f]{10}$/.test(reference)) {
+      errors.push(
+        `${relativeFile}: ${reference} has no fingerprint; address it with the "versioned" filter`,
+      );
+    }
+  }
+
   for (const reference of references) {
     if (
       !reference ||

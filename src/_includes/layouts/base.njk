@@ -37,7 +37,9 @@
     <meta name="twitter:title" content="{{ title }}">
     <meta name="twitter:description" content="{{ description or site.description }}">
     <meta name="twitter:image" content="{{ shareImage | absoluteUrl }}">
-    <link rel="stylesheet" href="/assets/css/style.css">
+    {# The addresses of the style sheet and the script carry a fingerprint of the file's contents,
+       so that a browser never keeps an old copy after a new version is published. #}
+    <link rel="stylesheet" href="{{ "/assets/css/style.css" | versioned }}">
     {% if site.gtmId %}
       <!-- Google Tag Manager -->
       <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","{{ site.gtmId }}");</script>
@@ -59,6 +61,6 @@
     </main>
     {% include "components/footer.njk" %}
     {% include "components/action-bar.njk" %}
-    <script src="/assets/js/site.js" defer></script>
+    <script src="{{ "/assets/js/site.js" | versioned }}" defer></script>
   </body>
 </html>

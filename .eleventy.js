@@ -1,3 +1,7 @@
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
+
 const site = require("./src/_data/site.js");
 
 function escapeHtml(value = "") {
@@ -310,6 +314,24 @@ function buildStructuredData({
   );
 }
 
+// The address of the style sheet, the script or a picture with a short fingerprint of the
+// file's contents added: {{ "/assets/css/style.css" | versioned }}.
+// These files keep the same name from one release to the next. The site's first version told
+// browsers to keep everything under /assets/ for a year without asking again, so a browser
+// that visited before 24 December 2026 never fetches a file it already has, whatever the
+// current cache rule says. Only a changed address makes such a browser fetch the new file.
+function versioned(publicPath) {
+  const cleanPath = String(publicPath).split("?")[0];
+  const relative = cleanPath.replace(/^\//, "");
+  // Files under /assets/ are copied either from the "assets" folder or from "src/assets".
+  const file = [path.join(__dirname, "src", relative), path.join(__dirname, relative)].find(
+    (candidate) => fs.existsSync(candidate),
+  );
+  if (!file) throw new Error(`versioned: no file found for ${publicPath}`);
+  const digest = crypto.createHash("sha1").update(fs.readFileSync(file)).digest("hex").slice(0, 10);
+  return `${cleanPath}?v=${digest}`;
+}
+
 // ---------------------------------------------------------------------------
 
 module.exports = function (eleventyConfig) {
@@ -347,6 +369,7 @@ module.exports = function (eleventyConfig) {
   });
   eleventyConfig.addFilter("jsonld", buildStructuredData);
   eleventyConfig.addFilter("absoluteUrl", absolutize);
+  eleventyConfig.addFilter("versioned", versioned);
   eleventyConfig.addFilter("whereNot", (list, property, value) =>
     (list || []).filter((item) => item[property] !== value),
   );

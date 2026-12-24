@@ -26,6 +26,8 @@ Connect this repository to Netlify. The included `netlify.toml` configures:
 - Netlify Forms detection for the contact and careers forms
 - Security headers and asset cache rules
 
+The style sheet, the script and the Fuji logo are linked with a fingerprint of the file's contents in the address (the `versioned` filter in `.eleventy.js`), and `npm run check` rejects a page that links the style sheet or the script without one. Keep that when editing templates. The site's first version told browsers to keep everything under `/assets/` for a year, so a browser that visited before 24 December 2026 fetches such a file only under a new address. For the same reason, give a catalogue or a picture that you replace a new file name, unless it is linked through the filter.
+
 After the first deploy, submit the contact form once and confirm the `contact` form appears under **Forms** in Netlify. Both forms accept one optional file upload (drawings on the contact form, a CV on the careers form). Netlify rejects a whole submission above 8 MB, so the site checks the file size before sending.
 
 ## Analytics
