@@ -41,6 +41,11 @@ for (const file of pages) {
     errors.push(`${relativeFile}: contains an external asset dependency`);
   }
   if (/href="#"/.test(html)) errors.push(`${relativeFile}: contains an empty link`);
+  // Text escaped twice is shown to visitors with the escape written out, and a
+  // share address escaped twice loads without its size parameters.
+  if (/&amp;(amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-f]+);/i.test(html)) {
+    errors.push(`${relativeFile}: contains text that was escaped twice`);
+  }
 
   if (/<img\b(?![^>]*\balt=)[^>]*>/i.test(html)) {
     errors.push(`${relativeFile}: contains an image without alt text`);

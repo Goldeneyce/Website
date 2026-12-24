@@ -11,7 +11,7 @@ navKey: products
 eleventyComputed:
   title: "{{ product.seoTitle | safe }}"
   description: "{{ product.seoDescription | safe }}"
-  image: "{{ product.ogImage or '/assets/images/og/og-default.jpg' | safe }}"
+  image: "{{ (product.ogImage or '/assets/images/og/og-default.jpg') | safe }}"
   imageAlt: "{{ product.imageAlt | safe }}"
 ---
 {% set schema = { breadcrumbs: [{ name: "Home", url: "/" }, { name: "Products", url: "/products/" }, { name: product.name, url: "/products/" + product.slug + "/" }] } %}

@@ -4,13 +4,16 @@ eleventyExcludeFromCollections: true
 ---
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-{# Pages marked noindex (such as the thank-you page) are left out. #}
+{#- Pages marked noindex (such as the thank-you page) are left out. The dashes trim
+    the blank lines that the loop and the conditions would otherwise print. -#}
 {% for item in collections.all %}
-{% if item.url and not item.data.noindex %}
+{%- if item.url and not item.data.noindex %}
   <url>
     <loc>{{ site.url }}{{ item.url }}</loc>
-    {% if item.data.lastmod %}<lastmod>{{ item.data.lastmod }}</lastmod>{% endif %}
+    {%- if item.data.lastmod %}
+    <lastmod>{{ item.data.lastmod }}</lastmod>
+    {%- endif %}
   </url>
-{% endif %}
-{% endfor %}
+{%- endif %}
+{%- endfor %}
 </urlset>

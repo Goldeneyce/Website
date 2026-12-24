@@ -40,7 +40,7 @@ SANITY_API_VERSION=2025-06-01
 
 If Sanity cannot be reached during a build, the build reuses the posts saved from the previous successful build. If there is no saved copy, a production build stops rather than publish fallback content; a local or preview build continues with three starter articles from `src/_data/starterPosts.js`. Once the `production` dataset contains published posts, Sanity is the source of truth.
 
-The `sanity/` directory contains the editorial Studio used to write, publish, update, and delete blog posts. The Studio includes cover images, categories, rich article content, SEO fields, and separate published/draft views.
+The `sanity/` directory contains the editorial Studio used to write, publish, update, and delete blog posts. The Studio includes cover images, categories, rich article content, SEO fields, and separate published/draft views. The three posts have cover images and SEO descriptions. A post's cover is also the image used when the page is shared, so add one to every new post; without it the default share image is used.
 
 ```powershell
 npm run studio:dev
@@ -83,13 +83,18 @@ Sanity requires users to sign in and have appropriate project permissions before
 
 Create a Netlify build hook for the public website, then add that URL as a Sanity webhook triggered when a `post` document is created, updated, published, unpublished, or deleted. This rebuilds the static website whenever editorial content changes. Restricting the webhook to published documents avoids a rebuild on every draft save.
 
+## Search Engines
+
+The sitemap is built from the pages by `src/sitemap.njk` and published at `/sitemap.xml`; `robots.txt` points search engines to it. After the first deploy of the current version, add `https://www.everestworldlifts.com/sitemap.xml` in Google Search Console, with the `www` in both the property and the sitemap address.
+
 ## Content That Still Needs Business Confirmation
 
 - Verified completed-project case studies and client testimonials
 - The wording of the product pages, service pages, and FAQ answers in `src/_data/products.js`, `services.js`, and `faq.js`, which are general descriptions with no capacities, speeds, or prices
 - The Privacy Policy, which should receive a qualified review
 - The address of the company's Facebook page, so the footer can link to it instead of a share link
-- Cover images and SEO descriptions for the blog posts, added in the Studio
+- Which Fuji logo to show: the red one the site has always used (`assets/images/brand/japan-fuji-logo.png`), or the manufacturer's current blue logo from the 2025 catalogue, prepared as `assets/images/brand/fuji-japan-logo.png` and not yet used
+- Two of the three blog posts are outlines with headings and no text under them. Write them or unpublish them in the Studio
 
 ## Quality Checks
 

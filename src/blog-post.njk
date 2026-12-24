@@ -9,15 +9,17 @@ pagination:
 permalink: "blog/{{ post.slug }}/index.html"
 navKey: blog
 eleventyComputed:
+  # Brackets matter: a filter after "or" would otherwise apply to the fallback only,
+  # leaving the chosen value escaped a second time by the layout.
   title: "{{ post.pageTitle | safe }}"
-  description: "{{ post.seoDescription or post.excerpt | safe }}"
-  image: "{{ post.ogImageUrl or '/assets/images/og/og-default.jpg' | safe }}"
+  description: "{{ (post.seoDescription or post.excerpt) | safe }}"
+  image: "{{ (post.ogImageUrl or '/assets/images/og/og-default.jpg') | safe }}"
   imageAlt: "{{ post.imageAlt | safe }}"
   ogType: "article"
   publishedTime: "{{ post.publishedAt | safe }}"
-  modifiedTime: "{{ post._updatedAt or post.publishedAt | safe }}"
+  modifiedTime: "{{ (post._updatedAt or post.publishedAt) | safe }}"
   articleTag: "{{ post.category | safe }}"
-  lastmod: "{{ post._updatedAt or post.publishedAt | safe }}"
+  lastmod: "{{ (post._updatedAt or post.publishedAt) | safe }}"
 ---
 {% set articleUrl = site.url + page.url %}
 {% set toc = post.body | articleToc %}
