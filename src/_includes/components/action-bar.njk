@@ -1,0 +1,10 @@
+{# Contact actions kept within thumb reach on phones. The page hides it with
+   hideActionBar where a form is already the main content. It appears once the
+   visitor scrolls past the hero (see site.js). #}
+{% if not hideActionBar %}
+  <nav class="mobile-action-bar" id="mobile-action-bar" aria-label="Quick contact">
+    <a href="tel:{{ site.phoneHref }}" class="action-bar-link">Call</a>
+    <a href="{{ site.whatsappMessage | wa }}" target="_blank" rel="noopener" class="action-bar-link">WhatsApp</a>
+    <a href="/contact/?subject=quote" class="action-bar-link action-bar-link-quote">Get a quote</a>
+  </nav>
+{% endif %}

@@ -1,0 +1,5 @@
+{# Page-specific structured data. It is rendered inside the page rather than in the
+   layout, because a variable set in a page template is not visible to its layout. #}
+{% if schema %}
+  <script type="application/ld+json">{{ { site: site, url: site.url + page.url, schema: schema, pageOnly: true } | jsonld | safe }}</script>
+{% endif %}

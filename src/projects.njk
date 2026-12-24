@@ -1,10 +1,9 @@
 ---
 layout: layouts/base.njk
-title: Projects | Everest World Lifts
-description: Explore verified elevator, escalator, installation, replacement, and maintenance projects delivered by Everest World Lifts across Nigeria.
+title: Elevator & Escalator Projects in Nigeria | Everest World Lifts
+description: Elevator, escalator, installation, replacement, and maintenance projects delivered by Everest World Lifts for government, commercial, hospitality, and residential clients in Nigeria.
 navKey: projects
 ---
-
 <section class="projects-hero">
   <div class="container projects-hero-grid">
     <div class="projects-hero-copy">
@@ -13,7 +12,7 @@ navKey: projects
       <p>From government complexes to hotels, offices, and homes, our work is built around safe installation, dependable maintenance, and long-term performance.</p>
       <div class="button-group">
         <a href="#project-portfolio" class="btn btn-primary">Explore projects</a>
-        <a href="/contact/" class="btn btn-secondary">Discuss your project</a>
+        <a href="/contact/?subject=quote" class="btn btn-secondary">Discuss your project</a>
       </div>
     </div>
     <div class="projects-hero-media" aria-label="Selected Everest World Lifts project locations">
@@ -33,12 +32,13 @@ navKey: projects
   </div>
 </section>
 
+{# The end year is evaluated at build time, so the range stays current as new projects are added. #}
 <section class="project-overview" aria-label="Project portfolio overview">
   <div class="container project-overview-grid">
-    <div><strong>15</strong><span>Verified project records</span></div>
-    <div><strong>2008-2016</strong><span>Profile-recorded delivery period</span></div>
-    <div><strong>4</strong><span>Core service categories</span></div>
-    <div><strong>3</strong><span>Cities represented</span></div>
+    <div><strong>{{ projects.totalRecords }}</strong><span>Projects delivered since {{ projects.firstYear }}</span></div>
+    <div><strong>{{ projects.firstYear }}&ndash;{{ site.currentYear }}</strong><span>Ongoing project delivery</span></div>
+    <div><strong>{{ projects.coreServices }}</strong><span>Core service categories</span></div>
+    <div><strong>Nationwide</strong><span>Service coverage</span></div>
   </div>
 </section>
 
@@ -51,39 +51,53 @@ navKey: projects
       </div>
     </div>
 
-    <div class="product-filters project-filters" aria-label="Filter projects by service">
+    <div class="product-filters project-filters" role="group" aria-label="Filter projects by service">
       <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All projects</button>
       <button class="filter-btn" type="button" data-filter="installation" aria-pressed="false">Supply & installation</button>
       <button class="filter-btn" type="button" data-filter="maintenance" aria-pressed="false">Maintenance</button>
       <button class="filter-btn" type="button" data-filter="modernization" aria-pressed="false">Modernization</button>
       <button class="filter-btn" type="button" data-filter="escalators" aria-pressed="false">Escalators</button>
     </div>
+    <p class="filter-status" data-filter-status aria-live="polite"></p>
 
-    <div class="project-image-note">
-      <strong>About the photographs</strong>
-      <p>Exact project locations are shown where a reliable public image was available. Cards labelled as a location view use a photograph of the surrounding city or area and do not claim to show the exact building.</p>
-    </div>
-
+    {# One card per client, listing every scope of work recorded for them. #}
     <div class="project-gallery">
-      {% for project in projects %}
-        <article class="project-card" data-category="{{ project.filter }}">
+      {% for client in projects.clients %}
+        <article class="project-card" data-category="{{ client.filter }}">
           <figure class="project-card-image">
-            <img src="{{ project.image }}" alt="{{ project.imageAlt }}" loading="lazy">
+            <img src="{{ client.image }}" alt="{{ client.imageAlt }}" loading="lazy">
             <div class="project-card-badges">
-              <span>{{ project.year }}</span>
-              <span>{{ project.category }}</span>
+              <span>{{ client.year }}</span>
+              <span>{{ client.categories | join(" &middot; ") }}</span>
             </div>
-            <figcaption>{{ project.imageContext }}</figcaption>
+            <figcaption>{{ client.imageContext }}</figcaption>
           </figure>
           <div class="project-card-body">
-            <p class="project-service">{{ project.service }}</p>
-            <h2>{{ project.client }}</h2>
-            <p class="project-location">{{ project.location }}</p>
-            <p>{{ project.scope }}</p>
-            <a class="project-source" href="{{ project.imageSourceUrl }}" target="_blank" rel="noopener noreferrer">Image source: {{ project.imageSource }}</a>
+            <p class="project-service">{{ client.service }}</p>
+            <h2>{{ client.client }}</h2>
+            <p class="project-location">{{ client.location }}</p>
+            <ul class="project-scopes">
+              {% for scope in client.scopes %}
+                <li><span class="project-scope-year">{{ scope.year }}</span>{{ scope.scope }}</li>
+              {% endfor %}
+            </ul>
+            <a class="project-card-action" href="/contact/?subject=quote">Discuss a similar project</a>
           </div>
         </article>
       {% endfor %}
+    </div>
+
+    <div class="project-note">
+      <p><strong>About the photographs.</strong> Cards labelled &ldquo;Project location&rdquo; show the building itself. Cards labelled as a location view show the surrounding city or area, not the exact building. Photographs are from public sources and are credited below.</p>
+    </div>
+
+    <div class="project-credits">
+      <h3>Image credits</h3>
+      <ul>
+        {% for credit in projects.credits %}
+          <li>{{ credit.imageAlt }} &mdash; <a href="{{ credit.imageSourceUrl }}" target="_blank" rel="noopener noreferrer">{{ credit.imageSource }}</a></li>
+        {% endfor %}
+      </ul>
     </div>
 
     <div class="project-reference">
@@ -92,9 +106,10 @@ navKey: projects
         <h2>Request Project References</h2>
         <p>Talk with our team about relevant experience for your building, equipment, and service requirements.</p>
       </div>
-      <a href="/contact/" class="btn btn-dark">Contact our team</a>
+      <div class="button-group">
+        <a href="/contact/?subject=quote" class="btn btn-primary">Contact our team</a>
+        <a href="{{ site.whatsappMessage | wa }}" class="btn btn-whatsapp" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </div>
     </div>
   </div>
 </section>
-
-{% include "components/cta.njk" %}

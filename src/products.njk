@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
-title: Elevators, Escalators & Moving Walkways | Everest World Lifts
-description: Explore passenger, freight, accessibility, panoramic, automotive and residential elevators, escalators, and moving walkways.
+title: Elevators, Escalators & Lifts in Nigeria | Everest World Lifts
+description: Explore passenger, home, freight, service, platform, panoramic, and car lifts, plus escalators and moving walkways, supplied and installed across Nigeria.
 navKey: products
 heroCompact: true
 heroTitle: Vertical Transportation Products
@@ -12,7 +12,7 @@ heroImage: /assets/images/site/passenger-elevator.webp
 
 <section class="section-padding">
   <div class="container">
-    <div class="product-filters" aria-label="Filter products">
+    <div class="product-filters" role="group" aria-label="Filter products">
       <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All products</button>
       <button class="filter-btn" type="button" data-filter="passenger" aria-pressed="false">Passenger</button>
       <button class="filter-btn" type="button" data-filter="freight" aria-pressed="false">Freight</button>
@@ -21,28 +21,36 @@ heroImage: /assets/images/site/passenger-elevator.webp
       <button class="filter-btn" type="button" data-filter="walkways" aria-pressed="false">Moving walkways</button>
       <button class="filter-btn" type="button" data-filter="special" aria-pressed="false">Specialized</button>
     </div>
+    <p class="filter-status" data-filter-status aria-live="polite"></p>
 
+    <div class="product-grid">
+      {% for product in products %}
+        <article class="product-card" data-category="{{ product.category }}"{% if product.anchor %} id="{{ product.anchor }}"{% endif %}>
+          <a class="product-card-media" href="/products/{{ product.slug }}/" tabindex="-1" aria-hidden="true"><img src="{{ product.image }}" alt="" loading="lazy"></a>
+          <div>
+            <h2><a href="/products/{{ product.slug }}/">{{ product.name }}</a></h2>
+            <p>{{ product.intro }}</p>
+            <p class="card-links"><a class="text-link" href="/products/{{ product.slug }}/">View details</a><a class="text-link" href="/contact/?subject=quote">Request a quote</a></p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    {# Downloads sit below the grid so the filters stay directly above the results they filter. #}
     <aside class="catalogues" aria-labelledby="catalogue-title">
       <div><p class="eyebrow">Technical resources</p><h2 id="catalogue-title">Download Product Catalogues</h2></div>
       <div class="button-group">
-        <a href="/assets/download/fuji-catalogue.pdf" class="btn btn-primary">Japan Fuji catalogue</a>
-        <a href="/assets/download/mitsubishi-catalogue.pdf" class="btn btn-dark">Mitsubishi catalogue</a>
+        {% for catalogue in catalogues %}
+          <a href="{{ catalogue.url }}" class="btn {% if loop.first %}btn-primary{% else %}btn-dark{% endif %}" target="_blank" rel="noopener">{{ catalogue.label }}<span class="catalogue-meta"> {{ catalogue.type }} &middot; {{ catalogue.size }}</span></a>
+        {% endfor %}
       </div>
     </aside>
-
-    <div class="product-grid">
-      <article class="product-card" data-category="passenger" id="passenger"><img src="/assets/images/site/passenger-elevator.webp" alt="Premium passenger elevator cabin" loading="lazy"><div><h2>Passenger Elevators</h2><p>Comfortable, efficient movement for offices, apartments, hotels, and public buildings.</p><a href="/contact/?subject=quote" class="text-link">Request a quote</a></div></article>
-      <article class="product-card" data-category="passenger"><img src="/assets/images/site/home-elevator.webp" alt="Residential home elevator beside a staircase" loading="lazy"><div><h2>Home Elevators</h2><p>Compact residential solutions designed to integrate with the character of your home.</p><a href="/contact/?subject=quote" class="text-link">Request a quote</a></div></article>
-      <article class="product-card" data-category="freight" id="freight"><img src="/assets/images/site/freight-elevator.webp" alt="Heavy-duty freight elevator in a warehouse" loading="lazy"><div><h2>Freight Elevators</h2><p>Durable systems for warehouses, factories, retail operations, and service environments.</p><a href="/contact/?subject=quote" class="text-link">Request a quote</a></div></article>
-      <article class="product-card" data-category="freight"><img src="/assets/images/site/hospital-elevator.webp" alt="Wide hospital service elevator doors" loading="lazy"><div><h2>Service & Bed Elevators</h2><p>Purpose-built movement for hospitality, healthcare, and back-of-house operations.</p><a href="/contact/?subject=quote" class="text-link">Request a quote</a></div></article>
-      <article class="product-card" data-category="accessibility" id="accessibility"><img src="/assets/images/site/accessibility-lift.webp" alt="Accessible wheelchair platform lift" loading="lazy"><div><h2>Platform Lifts</h2><p>Inclusive access solutions for homes, workplaces, and public buildings.</p><a href="/contact/?subject=quote" class="text-link">Request a quote</a></div></article>
-      <article class="product-card" data-category="escalators" id="escalators"><img src="/assets/images/company/escalators.jpg" alt="Escalators in a commercial interior" loading="lazy"><div><h2>Escalators</h2><p>Efficient continuous passenger movement for retail, transport, hospitality, and public environments.</p><a href="/contact/?subject=quote" class="text-link">Request a quote</a></div></article>
-      <article class="product-card" data-category="walkways" id="walkways"><img src="/assets/images/company/moving-walkway.jpg" alt="Moving walkway in an enclosed passage" loading="lazy"><div><h2>Moving Walkways</h2><p>Horizontal and inclined solutions that make longer journeys through busy facilities easier.</p><a href="/contact/?subject=quote" class="text-link">Request a quote</a></div></article>
-      <article class="product-card" data-category="special" id="special"><img src="/assets/images/site/panoramic-elevator.webp" alt="Panoramic glass elevator in a modern atrium" loading="lazy"><div><h2>Panoramic Elevators</h2><p>Architectural lift solutions that turn vertical movement into a memorable experience.</p><a href="/contact/?subject=quote" class="text-link">Request a quote</a></div></article>
-      <article class="product-card" data-category="special"><img src="/assets/images/site/car-lift.webp" alt="Automotive lift in a modern parking garage" loading="lazy"><div><h2>Car Lifts</h2><p>Automotive lifting solutions for parking facilities, garages, and showrooms.</p><a href="/contact/?subject=quote" class="text-link">Request a quote</a></div></article>
-    </div>
   </div>
 </section>
 
 {% include "components/partners.njk" %}
+
+{% set ctaTitle = "Not sure which system fits your building?" %}
+{% set ctaText = "Tell us about your project and we will recommend the right elevator, escalator, or moving walkway." %}
+{% set ctaUrl = "/contact/?subject=quote" %}
 {% include "components/cta.njk" %}

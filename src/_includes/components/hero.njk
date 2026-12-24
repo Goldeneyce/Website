@@ -1,4 +1,4 @@
-<section class="hero{% if heroCompact %} hero-compact{% endif %}">
+<section class="hero{% if heroCompact %} hero-compact{% endif %}{% if heroSlim %} hero-slim{% endif %}">
   <img class="hero-image" src="{{ heroImage or '/assets/images/site/hero-elevator.webp' }}" alt="" fetchpriority="high">
   <div class="hero-overlay"></div>
   <div class="container hero-content">
@@ -9,7 +9,7 @@
       <div class="button-group">
         <a href="{{ heroPrimaryUrl }}" class="btn btn-primary">{{ heroPrimaryLabel }}</a>
         {% if heroSecondaryLabel %}
-          <a href="{{ heroSecondaryUrl }}" class="btn btn-secondary">{{ heroSecondaryLabel }}</a>
+          <a href="{{ heroSecondaryUrl }}" class="btn {{ heroSecondaryStyle or 'btn-secondary' }}"{% if heroSecondaryExternal %} target="_blank" rel="noopener"{% endif %}>{{ heroSecondaryLabel }}</a>
         {% endif %}
       </div>
     {% endif %}

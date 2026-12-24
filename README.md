@@ -11,16 +11,22 @@ npm run dev
 
 The production build is written to `_site/`.
 
+Company details, contact numbers, opening hours, and navigation are kept in `src/_data/site.js`. Products, services, FAQs, and projects are data files in the same folder, so most content changes need no template edits.
+
 ## Netlify
 
 Connect this repository to Netlify. The included `netlify.toml` configures:
 
 - Build command: `npm run build`
 - Publish directory: `_site`
-- Netlify Forms detection for the contact form
-- Security and asset-caching headers
+- Netlify Forms detection for the contact and careers forms
+- Security headers and asset cache rules
 
-After the first deploy, submit the contact form once and confirm the `contact` form appears under **Forms** in Netlify.
+After the first deploy, submit the contact form once and confirm the `contact` form appears under **Forms** in Netlify. Both forms accept one optional file upload (drawings on the contact form, a CV on the careers form). Netlify rejects a whole submission above 8 MB, so the site checks the file size before sending.
+
+## Analytics
+
+Google Tag Manager container `GTM-W6P4857T` is added on every page. The site pushes three custom events to the data layer that the container can use for triggers: `contact_click` (phone, WhatsApp, and email links), `file_download` (catalogue links), and `form_submit`. For these to appear in Google Analytics, add a GA4 event tag for each in the container. The container ID is set in `src/_data/site.js`.
 
 ## Sanity Blog and Editorial Studio
 
@@ -32,7 +38,7 @@ SANITY_DATASET=production
 SANITY_API_VERSION=2025-06-01
 ```
 
-The public site includes three starter articles as a build fallback. Once the `production` dataset contains published posts, Sanity becomes the source of truth and replaces the fallback content.
+If Sanity cannot be reached during a build, the build reuses the posts saved from the previous successful build. If there is no saved copy, a production build stops rather than publish fallback content; a local or preview build continues with three starter articles from `src/_data/starterPosts.js`. Once the `production` dataset contains published posts, Sanity is the source of truth.
 
 The `sanity/` directory contains the editorial Studio used to write, publish, update, and delete blog posts. The Studio includes cover images, categories, rich article content, SEO fields, and separate published/draft views.
 
@@ -75,16 +81,21 @@ Sanity requires users to sign in and have appropriate project permissions before
 
 ### Automatic Website Publishing
 
-Create a Netlify build hook for the public website, then add that URL as a Sanity webhook triggered when a `post` document is created, updated, published, unpublished, or deleted. This rebuilds the static website whenever editorial content changes.
+Create a Netlify build hook for the public website, then add that URL as a Sanity webhook triggered when a `post` document is created, updated, published, unpublished, or deleted. This rebuilds the static website whenever editorial content changes. Restricting the webhook to published documents avoids a rebuild on every draft save.
 
 ## Content That Still Needs Business Confirmation
 
 - Verified completed-project case studies and client testimonials
+- The wording of the product pages, service pages, and FAQ answers in `src/_data/products.js`, `services.js`, and `faq.js`, which are general descriptions with no capacities, speeds, or prices
+- The Privacy Policy, which should receive a qualified review
+- The address of the company's Facebook page, so the footer can link to it instead of a share link
+- Cover images and SEO descriptions for the blog posts, added in the Studio
 
 ## Quality Checks
 
 ```powershell
 npm run check
+npm run test:blog
 ```
 
-This optimizes local site images, builds the site, and validates local links and common metadata issues.
+`npm run check` optimizes local site images, builds the site, and validates local links and common metadata issues. `npm run test:blog` checks the blog fallback behaviour and the article rendering without contacting Sanity.

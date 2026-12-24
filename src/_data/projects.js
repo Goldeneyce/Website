@@ -63,7 +63,19 @@ const images = {
   },
 };
 
-module.exports = [
+// Short forms used where space is tight, such as the client list on the home page.
+const shortNames = {
+  "National Assembly of the Federal Republic of Nigeria": "National Assembly",
+  "Raw Materials Research and Development Council": "RMRDC",
+  "National Integrated Power Project": "NIPP",
+  "Nigerian Air Force Headquarters": "Nigerian Air Force HQ",
+  "Nigerian Agricultural and Rural Development Bank Plaza": "NARDB Plaza",
+  "National Youth Service Corps Headquarters": "NYSC Headquarters",
+  "INCAR Nigeria Limited": "INCAR Nigeria",
+};
+
+// One record per scope of work, as published in the corporate profile.
+const records = [
   {
     client: "National Assembly of the Federal Republic of Nigeria",
     location: "Three Arms Zone, Abuja",
@@ -215,3 +227,77 @@ module.exports = [
     ...images.victoriaIsland,
   },
 ];
+
+// Several clients have more than one record. Showing one card per client, with
+// every scope listed on it, avoids repeating the same photograph down the page.
+function groupByClient(list) {
+  const clients = [];
+  const byClient = new Map();
+
+  for (const record of list) {
+    let client = byClient.get(record.client);
+    if (!client) {
+      client = {
+        client: record.client,
+        shortName: shortNames[record.client] || record.client,
+        location: record.location,
+        records: [],
+      };
+      byClient.set(record.client, client);
+      clients.push(client);
+    }
+    client.records.push(record);
+  }
+
+  return clients.map((client) => {
+    const unique = (key) => [...new Set(client.records.map((record) => record[key]))];
+    const years = unique("year").sort();
+    const filters = unique("filter");
+    const services = unique("service");
+    // Prefer a photograph of the actual building over a general area view.
+    const photo =
+      client.records.find((record) => record.imageContext === "Project location") ||
+      client.records[0];
+
+    return {
+      ...client,
+      years,
+      year: years.length > 1 ? `${years[0]}\u2013${years[years.length - 1]}` : years[0],
+      categories: unique("category"),
+      filters,
+      filter: filters.join(" "),
+      services,
+      service: services.join(" \u00b7 "),
+      scopes: client.records.map(({ year, scope, service }) => ({ year, scope, service })),
+      image: photo.image,
+      imageAlt: photo.imageAlt,
+      imageContext: photo.imageContext,
+      imageSource: photo.imageSource,
+      imageSourceUrl: photo.imageSourceUrl,
+    };
+  });
+}
+
+const clients = groupByClient(records);
+const everyYear = records.map((record) => Number(record.year));
+
+module.exports = {
+  clients,
+  records,
+  totalRecords: records.length,
+  clientCount: clients.length,
+  firstYear: Math.min(...everyYear),
+  coreServices: new Set(records.map((record) => record.filter)).size,
+  cities: new Set(records.map((record) => record.location.split(",").pop().trim())).size,
+  // Every third-party photograph used, de-duplicated for the credits footnote.
+  credits: [
+    ...new Map(
+      records
+        .map(({ image, imageAlt, imageContext, imageSource, imageSourceUrl }) => [
+          image,
+          { image, imageAlt, imageContext, imageSource, imageSourceUrl },
+        ])
+        .filter(([, credit]) => credit.imageSource),
+    ).values(),
+  ],
+};

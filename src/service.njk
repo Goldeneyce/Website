@@ -1,0 +1,117 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: services
+  size: 1
+  alias: service
+  # Eleventy 3 only adds the first page of a paginated template to collections unless asked.
+  addAllPagesToCollections: true
+permalink: "services/{{ service.slug }}/index.html"
+navKey: services
+eleventyComputed:
+  title: "{{ service.seoTitle | safe }}"
+  description: "{{ service.seoDescription | safe }}"
+---
+{% set schema = { breadcrumbs: [{ name: "Home", url: "/" }, { name: "Services", url: "/services/" }, { name: service.name, url: "/services/" + service.slug + "/" }] } %}
+{% include "components/schema.njk" %}
+{% set heroCompact = true %}
+{% set eyebrow = service.label %}
+{% set heroTitle = service.heading %}
+{% set heroText = service.intro %}
+{% set heroImage = service.image %}
+{% set heroPrimaryLabel = "Request a quote" %}
+{% set heroPrimaryUrl = "/contact/?subject=service" %}
+{% set heroSecondaryLabel = "Chat on WhatsApp" %}
+{% set heroSecondaryUrl = service.whatsappMessage | wa %}
+{% set heroSecondaryStyle = "btn-whatsapp" %}
+{% set heroSecondaryExternal = true %}
+{% include "components/hero.njk" %}
+
+<section class="section-padding">
+  <div class="container split-feature">
+    <div>
+      <p class="eyebrow">Overview</p>
+      <h2>What {{ service.heading }} covers</h2>
+      {% for paragraph in service.overview %}
+        <p class="detail-lead">{{ paragraph }}</p>
+      {% endfor %}
+      {% if service.emergency %}
+        <div class="emergency-box">
+          <h3>24/7 emergency support</h3>
+          <p>For existing customers. Call any time, day or night.</p>
+          <a href="tel:{{ site.emergencyPhoneHref }}">{{ site.emergencyPhone }}</a>
+        </div>
+      {% endif %}
+    </div>
+    <img src="{{ service.image }}" alt="{{ service.imageAlt }}" loading="lazy">
+  </div>
+</section>
+
+<section class="section-padding bg-light">
+  <div class="container">
+    <p class="eyebrow">What you can expect</p>
+    <h2 class="section-title">{{ service.includedTitle }}</h2>
+    <ul class="check-list check-list-columns">
+      {% for item in service.included %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+
+    {% if service.list and service.list.length %}
+      <div class="detail-section">
+        <p class="eyebrow">Good to know</p>
+        <h2 class="section-title">{{ service.listTitle }}</h2>
+        <ol class="detail-cards">
+          {% for item in service.list %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ol>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-padding">
+  <div class="container">
+    <p class="eyebrow">How we work</p>
+    <h2 class="section-title">From brief to long-term support</h2>
+    {% include "components/process.njk" %}
+  </div>
+</section>
+
+<section class="section-padding bg-light">
+  <div class="container">
+    <p class="eyebrow">Equipment we support</p>
+    <h2 class="section-title">Related products</h2>
+    <ul class="related-grid">
+      {% for slug in service.relatedProducts %}
+        {% for product in products %}
+          {% if product.slug == slug %}
+            <li><a href="/products/{{ product.slug }}/">{{ product.name }}</a></li>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </ul>
+
+    {% if service.relatedServices and service.relatedServices.length %}
+      <div class="detail-section">
+        <h3>Related services</h3>
+        <ul class="related-grid">
+          {% for slug in service.relatedServices %}
+            {% for related in services %}
+              {% if related.slug == slug %}
+                <li><a href="/services/{{ related.slug }}/">{{ related.name }}</a></li>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% set ctaTitle = "Need " + (service.name | lower) + "?" %}
+{% set ctaText = "Tell us about your building and equipment, and our team will recommend the next step." %}
+{% set ctaUrl = "/contact/?subject=service" %}
+{% set ctaWhatsAppMessage = service.whatsappMessage %}
+{% include "components/cta.njk" %}

@@ -5,42 +5,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ title }}</title>
     <meta name="description" content="{{ description or site.description }}">
+    {% if noindex %}<meta name="robots" content="noindex">{% endif %}
     <meta name="theme-color" content="#b9141b">
     <link rel="canonical" href="{{ site.url }}{{ page.url }}">
-    <link rel="icon" type="image/png" href="/assets/images/brand/everest-logo.png">
-    <link rel="apple-touch-icon" href="/assets/images/brand/everest-logo.png">
-    <meta property="og:type" content="website">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/brand/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/brand/favicon-16x16.png">
+    <link rel="apple-touch-icon" href="/assets/images/brand/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    {% if heroImage %}<link rel="preload" as="image" href="{{ heroImage }}" fetchpriority="high">{% endif %}
+    {# Social share image: a JPEG at 1200x630, because WebP is rejected by some platforms. #}
+    {% set shareImage = image or "/assets/images/og/og-default.jpg" %}
+    <meta property="og:site_name" content="{{ site.name }}">
+    <meta property="og:locale" content="en_NG">
+    <meta property="og:type" content="{{ ogType or "website" }}">
     <meta property="og:title" content="{{ title }}">
     <meta property="og:description" content="{{ description or site.description }}">
     <meta property="og:url" content="{{ site.url }}{{ page.url }}">
-    <meta property="og:image" content="{{ site.url }}/assets/images/site/hero-elevator.webp">
+    <meta property="og:image" content="{{ shareImage | absoluteUrl }}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ imageAlt or site.name }}">
+    {% if ogType == "article" and publishedTime %}
+      <meta property="article:published_time" content="{{ publishedTime }}">
+      <meta property="article:modified_time" content="{{ modifiedTime or publishedTime }}">
+      {% if articleTag %}<meta property="article:tag" content="{{ articleTag }}">{% endif %}
+    {% endif %}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ title }}">
+    <meta name="twitter:description" content="{{ description or site.description }}">
+    <meta name="twitter:image" content="{{ shareImage | absoluteUrl }}">
     <link rel="stylesheet" href="/assets/css/style.css">
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "LocalBusiness",
-        "name": "{{ site.name }}",
-        "url": "{{ site.url }}",
-        "image": "{{ site.url }}/assets/images/brand/everest-logo.png",
-        "foundingDate": "2006-06",
-        "telephone": "{{ site.phone }}",
-        "email": "{{ site.email }}",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "8 Bello Gaya Street, Lifecamp",
-          "addressLocality": "Abuja",
-          "addressCountry": "NG"
-        }
-      }
-    </script>
+    {% if site.gtmId %}
+      <!-- Google Tag Manager -->
+      <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","{{ site.gtmId }}");</script>
+      <!-- End Google Tag Manager -->
+    {% endif %}
+    {% set structuredData = { site: site, url: site.url + page.url, title: title, description: description or site.description } %}
+    <script type="application/ld+json">{{ structuredData | jsonld | safe }}</script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
+    {% if site.gtmId %}
+      <!-- Google Tag Manager (noscript) -->
+      <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ site.gtmId }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+      <!-- End Google Tag Manager (noscript) -->
+    {% endif %}
     {% include "components/header.njk" %}
     <main id="main-content">
       {{ content | safe }}
     </main>
     {% include "components/footer.njk" %}
+    {% include "components/action-bar.njk" %}
     <script src="/assets/js/site.js" defer></script>
   </body>
 </html>

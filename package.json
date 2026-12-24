@@ -4,10 +4,12 @@
   "private": true,
   "description": "Everest World Lifts marketing website",
   "scripts": {
-    "build": "npm run images && eleventy",
-    "dev": "npm run images && eleventy --serve",
+    "clean": "node -e \"require('node:fs').rmSync('_site',{recursive:true,force:true})\"",
+    "build": "npm run clean && npm run images && eleventy",
+    "dev": "npm run clean && npm run images && eleventy --serve",
     "images": "node scripts/optimize-images.mjs",
     "check": "npm run build && node scripts/validate-site.mjs",
+    "test:blog": "node scripts/test-blog.cjs",
     "studio:dev": "npm --prefix sanity run dev",
     "studio:build": "npm --prefix sanity run build"
   },

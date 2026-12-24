@@ -4,19 +4,36 @@ pagination:
   data: posts
   size: 1
   alias: post
+  # Eleventy 3 only adds the first page of a paginated template to collections unless asked.
+  addAllPagesToCollections: true
 permalink: "blog/{{ post.slug }}/index.html"
 navKey: blog
 eleventyComputed:
-  title: "{{ post.seoTitle or post.title }} | Everest World Lifts"
-  description: "{{ post.seoDescription or post.excerpt }}"
+  title: "{{ post.pageTitle | safe }}"
+  description: "{{ post.seoDescription or post.excerpt | safe }}"
+  image: "{{ post.ogImageUrl or '/assets/images/og/og-default.jpg' | safe }}"
+  imageAlt: "{{ post.imageAlt | safe }}"
+  ogType: "article"
+  publishedTime: "{{ post.publishedAt | safe }}"
+  modifiedTime: "{{ post._updatedAt or post.publishedAt | safe }}"
+  articleTag: "{{ post.category | safe }}"
+  lastmod: "{{ post._updatedAt or post.publishedAt | safe }}"
 ---
+{% set articleUrl = site.url + page.url %}
+{% set toc = post.body | articleToc %}
+{% set schema = { article: { headline: post.title, description: post.seoDescription or post.excerpt, image: post.ogImageUrl or "/assets/images/og/og-default.jpg", publishedAt: post.publishedAt, modifiedAt: post._updatedAt or post.publishedAt, author: post.author or site.name }, breadcrumbs: [{ name: "Home", url: "/" }, { name: "Blog", url: "/blog/" }, { name: post.title, url: page.url }] } %}
+{% include "components/schema.njk" %}
 <article class="article">
   <header class="article-header">
     <div class="container article-narrow">
-      <p class="eyebrow">Elevator insights</p>
+      <p class="eyebrow">{{ post.category or "Elevator insights" }}</p>
       <h1>{{ post.title }}</h1>
-      <p class="blog-meta"><span>{{ post.category or "Elevator insights" }}</span><time datetime="{{ post.publishedAt }}">{{ post.publishedAt | readableDate }}</time></p>
       <p class="article-intro">{{ post.excerpt }}</p>
+      <div class="article-meta">
+        <span>By <strong>{{ post.author or "Everest World Lifts" }}</strong></span>
+        <time datetime="{{ post.publishedAt }}">{{ post.publishedAt | readableDate }}</time>
+        <span>{{ post.body | readingTime }} min read</span>
+      </div>
     </div>
   </header>
   {% if post.imageUrl %}
@@ -26,7 +43,52 @@ eleventyComputed:
     </figure>
   {% endif %}
   <div class="container article-narrow article-body">
+    {% if toc.length >= 4 %}
+      <nav class="article-toc" aria-labelledby="toc-title">
+        <h2 id="toc-title">In this article</h2>
+        <ol>
+          {% for heading in toc %}
+            <li><a href="#{{ heading.id }}">{{ heading.text }}</a></li>
+          {% endfor %}
+        </ol>
+      </nav>
+    {% endif %}
     {{ post.body | portableText | safe }}
-    <div class="article-cta"><h2>Need advice for your building?</h2><p>Our team can help you understand the options for your project.</p><a href="/contact/" class="btn btn-primary">Contact Everest World Lifts</a></div>
+    <div class="share-row">
+      <span>Share this article</span>
+      <a href="https://wa.me/?text={{ (post.title + " " + articleUrl) | urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u={{ articleUrl | urlencode }}" target="_blank" rel="noopener">Facebook</a>
+      <a href="mailto:?subject={{ post.title | urlencode }}&amp;body={{ articleUrl | urlencode }}">Email</a>
+    </div>
+    <div class="article-cta">
+      <h2>Need advice for your building?</h2>
+      <p>Our team can help you understand the options for your project.</p>
+      <div class="button-group">
+        <a href="/contact/?subject=quote" class="btn btn-primary">Request a quote</a>
+        <a href="{{ site.whatsappMessage | wa }}" class="btn btn-whatsapp" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </div>
+    </div>
   </div>
 </article>
+{% set related = allPosts | whereNot("slug", post.slug) | limit(3) %}
+{% if related.length %}
+  <section class="related-posts bg-light" aria-labelledby="related-title">
+    <div class="container">
+      <p class="eyebrow">Keep reading</p>
+      <h2 class="section-title" id="related-title">More Elevator Insights</h2>
+      <div class="blog-grid">
+        {% for other in related %}
+          <article class="blog-card">
+            <a class="blog-card-image" href="/blog/{{ other.slug }}/" tabindex="-1" aria-hidden="true"><img src="{{ other.imageUrl }}" alt="" loading="lazy"></a>
+            <div class="blog-card-content">
+              <p class="blog-meta"><span>{{ other.category or "Elevator insights" }}</span><time datetime="{{ other.publishedAt }}">{{ other.publishedAt | readableDate }}</time></p>
+              <h3><a href="/blog/{{ other.slug }}/">{{ other.title }}</a></h3>
+              <p>{{ other.excerpt }}</p>
+              <a class="text-link" href="/blog/{{ other.slug }}/">Read article</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}

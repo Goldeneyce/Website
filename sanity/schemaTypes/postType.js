@@ -31,9 +31,22 @@ export const postType = defineType({
       title: "URL Slug",
       type: "slug",
       group: "settings",
-      description: "Generate this from the title before publishing.",
+      description:
+        "The last part of the web address. Generate this from the title before publishing. Changing it later breaks links to the published article.",
       options: { source: "title", maxLength: 96 },
-      validation: (rule) => rule.required(),
+      validation: (rule) =>
+        rule
+          .required()
+          .custom((value) => {
+            const current = typeof value === "string" ? value : value?.current;
+            // The website always publishes the lowercase form, so mixed case makes the
+            // address shown here differ from the one that goes live.
+            return (
+              !current ||
+              /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(current) ||
+              "Use lowercase letters, numbers, and hyphens (for example: elevator-maintenance-guide)."
+            );
+          }),
     }),
     defineField({
       name: "excerpt",
@@ -41,7 +54,8 @@ export const postType = defineType({
       type: "text",
       rows: 3,
       group: "content",
-      description: "A short summary shown on blog cards and search results.",
+      description:
+        "A short summary shown on blog cards. It is also used as the search description unless one is set under SEO.",
       validation: (rule) => rule.required().min(80).max(240),
     }),
     defineField({
@@ -49,6 +63,8 @@ export const postType = defineType({
       title: "Cover Image",
       type: "image",
       group: "content",
+      description:
+        "Shown at the top of the article, on blog cards, and as the preview image when the article is shared.",
       options: { hotspot: true },
       fields: [
         defineField({
@@ -87,13 +103,16 @@ export const postType = defineType({
       type: "boolean",
       group: "settings",
       initialValue: false,
-      description: "Mark important articles for prominent placement.",
+      description:
+        "The most recent featured post is shown as the large card at the top of the blog page.",
     }),
     defineField({
       name: "publishedAt",
       title: "Published At",
       type: "datetime",
       group: "settings",
+      description:
+        "A post dated in the future is not shown on the website until that date. To release a post at a set time, use Schedule in the publish menu.",
       initialValue: () => new Date().toISOString(),
       validation: (rule) => rule.required(),
     }),
@@ -165,7 +184,8 @@ export const postType = defineType({
       title: "SEO Title",
       type: "string",
       group: "seo",
-      description: "Optional title for search engines. Defaults to the article title.",
+      description:
+        "Optional title for search engines, shown in browser tabs and search results. Defaults to the article title.",
       validation: (rule) => rule.max(60).warning("Keep SEO titles under 60 characters."),
     }),
     defineField({
@@ -174,7 +194,8 @@ export const postType = defineType({
       type: "text",
       rows: 3,
       group: "seo",
-      description: "Optional search description. Defaults to the excerpt.",
+      description:
+        "Optional summary for search results. Defaults to the excerpt. Add one when the excerpt does not describe the article on its own.",
       validation: (rule) =>
         rule.max(160).warning("Keep SEO descriptions under 160 characters."),
     }),

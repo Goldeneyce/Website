@@ -1,0 +1,110 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: products
+  size: 1
+  alias: product
+  # Eleventy 3 only adds the first page of a paginated template to collections unless asked.
+  addAllPagesToCollections: true
+permalink: "products/{{ product.slug }}/index.html"
+navKey: products
+eleventyComputed:
+  title: "{{ product.seoTitle | safe }}"
+  description: "{{ product.seoDescription | safe }}"
+  image: "{{ product.ogImage or '/assets/images/og/og-default.jpg' | safe }}"
+  imageAlt: "{{ product.imageAlt | safe }}"
+---
+{% set schema = { breadcrumbs: [{ name: "Home", url: "/" }, { name: "Products", url: "/products/" }, { name: product.name, url: "/products/" + product.slug + "/" }] } %}
+{% include "components/schema.njk" %}
+{% set heroCompact = true %}
+{% set eyebrow = product.categoryLabel %}
+{% set heroTitle = product.name %}
+{% set heroText = product.intro %}
+{% set heroImage = product.image %}
+{% set heroPrimaryLabel = "Request a quote" %}
+{% set heroPrimaryUrl = "/contact/?subject=quote" %}
+{% set heroSecondaryLabel = "Chat on WhatsApp" %}
+{% set heroSecondaryUrl = product.whatsappMessage | wa %}
+{% set heroSecondaryStyle = "btn-whatsapp" %}
+{% set heroSecondaryExternal = true %}
+{% include "components/hero.njk" %}
+
+<section class="section-padding">
+  <div class="container split-feature">
+    <div>
+      <p class="eyebrow">Overview</p>
+      <h2>{{ product.name }} for your building</h2>
+      {% for paragraph in product.overview %}
+        <p class="detail-lead">{{ paragraph }}</p>
+      {% endfor %}
+    </div>
+    <img src="{{ product.image }}" alt="{{ product.imageAlt }}" loading="lazy">
+  </div>
+</section>
+
+<section class="section-padding bg-light">
+  <div class="container">
+    <p class="eyebrow">Where it fits</p>
+    <h2 class="section-title">Applications</h2>
+    <ul class="check-list check-list-columns">
+      {% for item in product.applications %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+
+    <div class="detail-section">
+      <p class="eyebrow">Plan ahead</p>
+      <h2 class="section-title">What to consider before you request a quote</h2>
+      <ol class="detail-cards">
+        {% for item in product.considerations %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="section-padding">
+  <div class="container">
+    <p class="eyebrow">How we work</p>
+    <h2 class="section-title">From brief to long-term support</h2>
+    {% include "components/process.njk" %}
+  </div>
+</section>
+
+<section class="section-padding bg-light">
+  <div class="container">
+    <p class="eyebrow">Supporting services</p>
+    <h2 class="section-title">Services for this product</h2>
+    <ul class="related-grid">
+      {% for slug in product.relatedServices %}
+        {% for service in services %}
+          {% if service.slug == slug %}
+            <li><a href="/services/{{ service.slug }}/">{{ service.name }}</a></li>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </ul>
+
+    {% if product.relatedProducts.length %}
+      <div class="detail-section">
+        <h3>Related products</h3>
+        <ul class="related-grid">
+          {% for slug in product.relatedProducts %}
+            {% for related in products %}
+              {% if related.slug == slug %}
+                <li><a href="/products/{{ related.slug }}/">{{ related.name }}</a></li>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% set ctaTitle = "Planning " + (product.name | lower) + "?" %}
+{% set ctaText = "Tell us about your building and we will recommend the right specification for your project." %}
+{% set ctaUrl = "/contact/?subject=quote" %}
+{% set ctaWhatsAppMessage = product.whatsappMessage %}
+{% include "components/cta.njk" %}

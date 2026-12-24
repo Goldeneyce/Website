@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
-title: Elevator Insights | Everest World Lifts Blog
-description: Practical elevator planning, safety, maintenance, and modernization guidance from Everest World Lifts.
+title: Elevator & Escalator Guides for Nigeria | Everest World Lifts
+description: Practical guides on elevator planning, costs, safety, maintenance, and modernization for building owners and facility managers in Nigeria.
 navKey: blog
 heroCompact: true
 heroTitle: Elevator Insights
@@ -15,9 +15,11 @@ heroImage: /assets/images/site/maintenance-technician.webp
     {% if posts.length %}
       <div class="blog-grid">
         {% for post in posts %}
-          <article class="blog-card">
-            {% if post.imageUrl %}<a class="blog-card-image" href="/blog/{{ post.slug }}/"><img src="{{ post.imageUrl }}" alt="{{ post.imageAlt or post.title }}" loading="lazy"></a>{% endif %}
+          {# The most recent post marked "Featured Post" in the Studio gets the large card. #}
+          <article class="blog-card{% if post.lead %} blog-card-featured{% endif %}">
+            <a class="blog-card-image" href="/blog/{{ post.slug }}/" tabindex="-1" aria-hidden="true"><img src="{{ post.imageUrl }}" alt="" loading="lazy"></a>
             <div class="blog-card-content">
+              {% if post.lead %}<span class="blog-flag">Featured</span>{% endif %}
               <p class="blog-meta"><span>{{ post.category or "Elevator insights" }}</span><time datetime="{{ post.publishedAt }}">{{ post.publishedAt | readableDate }}</time></p>
               <h2><a href="/blog/{{ post.slug }}/">{{ post.title }}</a></h2>
               <p>{{ post.excerpt }}</p>
@@ -36,3 +38,8 @@ heroImage: /assets/images/site/maintenance-technician.webp
     {% endif %}
   </div>
 </section>
+
+{% set ctaTitle = "Want advice for your own building?" %}
+{% set ctaText = "Our team can help you understand the options for your project." %}
+{% set ctaUrl = "/contact/?subject=quote" %}
+{% include "components/cta.njk" %}

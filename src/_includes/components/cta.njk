@@ -1,9 +1,15 @@
-<section class="cta section-padding">
+{# Closing call to action. Pages override the wording and destination, for example
+   ctaUrl = "/contact/?subject=service" so the contact form opens on the right subject. #}
+<section class="cta section-padding" aria-labelledby="cta-title">
   <img src="/assets/images/site/commercial-elevator-lobby.webp" alt="" loading="lazy">
   <div class="cta-overlay"></div>
   <div class="container cta-content">
-    <h2>{{ ctaTitle or "Ready to elevate your project?" }}</h2>
+    <h2 id="cta-title">{{ ctaTitle or "Ready to elevate your project?" }}</h2>
     <p>{{ ctaText or "Talk with our team about the right elevator solution for your building." }}</p>
-    <a href="/contact/" class="btn btn-secondary">{{ ctaLabel or "Request a consultation" }}</a>
+    <div class="button-group">
+      <a href="{{ ctaUrl or "/contact/?subject=quote" }}" class="btn btn-primary">{{ ctaLabel or "Request a quote" }}</a>
+      <a href="{{ (ctaWhatsAppMessage or site.whatsappMessage) | wa }}" class="btn btn-whatsapp" target="_blank" rel="noopener">Chat on WhatsApp</a>
+    </div>
+    <p class="cta-phone">Prefer to call? <a href="tel:{{ site.phoneHref }}">{{ site.phone }}</a></p>
   </div>
 </section>

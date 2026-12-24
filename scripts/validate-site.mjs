@@ -1,5 +1,9 @@
 import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { gtmId } = require("../src/_data/site.js");
 
 const outputDirectory = path.resolve("_site");
 const errors = [];
@@ -17,13 +21,19 @@ async function walk(directory) {
   return files;
 }
 
-for (const file of (await walk(outputDirectory)).filter((item) =>
-  item.endsWith(".html"),
-)) {
-  const html = await readFile(file, "utf8");
+const pages = (await walk(outputDirectory)).filter((item) => item.endsWith(".html"));
+const pageCache = new Map();
+
+async function readPage(file) {
+  if (!pageCache.has(file)) pageCache.set(file, readFile(file, "utf8"));
+  return pageCache.get(file);
+}
+
+for (const file of pages) {
+  const html = await readPage(file);
   const relativeFile = path.relative(outputDirectory, file);
 
-  if (!html.includes('<html lang="en">')) errors.push(`${relativeFile}: missing lang`);
+  if (!html.includes("<html lang=")) errors.push(`${relativeFile}: missing lang`);
   if (!html.includes('name="description"')) {
     errors.push(`${relativeFile}: missing meta description`);
   }
@@ -31,6 +41,30 @@ for (const file of (await walk(outputDirectory)).filter((item) =>
     errors.push(`${relativeFile}: contains an external asset dependency`);
   }
   if (/href="#"/.test(html)) errors.push(`${relativeFile}: contains an empty link`);
+
+  if (/<img\b(?![^>]*\balt=)[^>]*>/i.test(html)) {
+    errors.push(`${relativeFile}: contains an image without alt text`);
+  }
+
+  // Thank-you pages only make sense right after a form submission.
+  if (relativeFile.startsWith("thank-you") && !/name="robots" content="noindex"/.test(html)) {
+    errors.push(`${relativeFile}: must carry a noindex robots meta tag`);
+  }
+
+  if (relativeFile !== "404.html") {
+    // Social share image must be a format every platform accepts.
+    const shareImage = html.match(/<meta property="og:image" content="([^"]+)"/);
+    if (!shareImage) errors.push(`${relativeFile}: missing social share image`);
+    else if (!/^https?:\/\//.test(shareImage[1])) {
+      errors.push(`${relativeFile}: social share image must be an absolute URL`);
+    } else if (/\.(webp|svg)(\?|$)/i.test(shareImage[1])) {
+      errors.push(`${relativeFile}: social share image must be JPEG or PNG`);
+    }
+    if (!html.includes('name="twitter:card"')) {
+      errors.push(`${relativeFile}: missing twitter:card`);
+    }
+    if (gtmId && !html.includes(gtmId)) errors.push(`${relativeFile}: missing analytics tag`);
+  }
 
   const references = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(
     (match) => match[1],
@@ -47,7 +81,12 @@ for (const file of (await walk(outputDirectory)).filter((item) =>
       continue;
     }
 
-    const cleanReference = reference.split(/[?#]/)[0];
+    // Separate the section anchor first, then drop the query string, so that
+    // "/contact/?subject=quote#form" is checked as /contact/ plus the "form" anchor.
+    const hashIndex = reference.indexOf("#");
+    const hash = hashIndex === -1 ? undefined : reference.slice(hashIndex + 1);
+    const cleanReference = (hashIndex === -1 ? reference : reference.slice(0, hashIndex))
+      .split("?")[0];
     let target;
 
     if (cleanReference.startsWith("/")) {
@@ -62,13 +101,26 @@ for (const file of (await walk(outputDirectory)).filter((item) =>
       await access(target);
     } catch {
       errors.push(`${relativeFile}: broken local reference ${reference}`);
+      continue;
+    }
+
+    // A link to a section only works if the target page still has that id.
+    if (hash && target.endsWith(".html") && target !== file) {
+      const targetHtml = await readPage(target);
+      if (!targetHtml.includes(`id="${hash}"`)) {
+        errors.push(`${relativeFile}: ${reference} points to a missing section`);
+      }
     }
   }
 }
+
+const sitemap = await readFile(path.join(outputDirectory, "sitemap.xml"), "utf8");
+if (sitemap.includes("/thank-you/")) errors.push("sitemap.xml: lists the thank-you page");
+if (!sitemap.includes("<urlset")) errors.push("sitemap.xml: is not a valid urlset");
 
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exitCode = 1;
 } else {
-  console.log("Site validation passed.");
+  console.log(`Site validation passed for ${pages.length} pages.`);
 }

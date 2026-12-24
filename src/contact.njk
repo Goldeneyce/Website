@@ -1,48 +1,72 @@
 ---
 layout: layouts/base.njk
-title: Contact Everest World Lifts
-description: Contact Everest World Lifts for elevator product inquiries, project quotes, maintenance, and emergency support.
+title: Contact Everest World Lifts | Elevator Quotes in Nigeria
+description: Request an elevator or escalator quote, arrange maintenance, or ask a technical question. Call, chat on WhatsApp, or send a message to our Abuja team.
 navKey: contact
 heroCompact: true
+heroSlim: true
 heroTitle: Let’s Talk About Your Project
-heroText: Tell us what you are planning or the support you need. Our team will respond as soon as possible.
+heroText: Request a quote, arrange maintenance, or ask a technical question. Our team will respond as soon as possible.
 heroImage: /assets/images/site/hero-elevator.webp
+hideActionBar: true
 ---
 {% include "components/hero.njk" %}
 
 <section class="section-padding">
-  <div class="container contact-grid">
-    <div>
-      <p class="eyebrow">Contact details</p>
-      <h2>Reach our Abuja team</h2>
-      <div class="contact-list">
-        <div><h3>Office</h3><p>{{ site.address }}</p></div>
-        <div><h3>Phone</h3><p><a href="tel:{{ site.phoneHref }}">{{ site.phone }}</a><br><a href="tel:+2348136666766">+234 813 666 6766</a><br><a href="tel:+2348032821277">+234 803 282 1277</a></p></div>
-        <div><h3>Email</h3><p><a href="mailto:{{ site.email }}">{{ site.email }}</a><br><a href="mailto:{{ site.supportEmail }}">{{ site.supportEmail }}</a></p></div>
-        <div><h3>Business hours</h3><p>{% for hours in site.businessHours %}{{ hours }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p></div>
-        <div><h3>Service coverage</h3><p>{{ site.deliveryArea }}.</p></div>
-        <div class="emergency"><h3>Emergency support</h3><p>24/7 support for existing customers<br><a href="tel:{{ site.emergencyPhoneHref }}">{{ site.emergencyPhone }}</a></p></div>
-      </div>
+  <div class="container">
+    <div class="contact-quick" aria-label="Contact us directly">
+      <a class="btn btn-primary" href="tel:{{ site.phoneHref }}">Call {{ site.phone }}</a>
+      <a class="btn btn-whatsapp" href="{{ site.whatsappMessage | wa }}" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      <a class="btn btn-dark" href="mailto:{{ site.email }}">Email us</a>
     </div>
 
-    <div>
-      <p class="eyebrow">Send an inquiry</p>
-      <h2>How can we help?</h2>
-      <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/thank-you/" class="contact-form">
-        <input type="hidden" name="form-name" value="contact">
-        <p class="hidden-field"><label>Do not fill this out if you are human: <input name="bot-field"></label></p>
-        <div class="form-group"><label for="name">Full name <span aria-hidden="true">*</span></label><input type="text" id="name" name="name" autocomplete="name" required></div>
-        <div class="form-group"><label for="email">Email address <span aria-hidden="true">*</span></label><input type="email" id="email" name="email" autocomplete="email" required></div>
-        <div class="form-group"><label for="phone">Phone number</label><input type="tel" id="phone" name="phone" autocomplete="tel"></div>
-        <div class="form-group"><label for="subject">Subject</label><select id="subject" name="subject"><option value="">Select a subject</option><option value="general">General inquiry</option><option value="quote">Request a quote</option><option value="product">Product information</option><option value="service">Service & maintenance</option><option value="support">Technical support</option><option value="other">Other</option></select></div>
-        <div class="form-group"><label for="message">Message <span aria-hidden="true">*</span></label><textarea id="message" name="message" rows="7" required></textarea></div>
-        <p class="form-note">We will use your details only to respond to this inquiry, as described in our <a href="/privacy/">Privacy Policy</a>.</p>
-        <button type="submit" class="btn btn-primary">Send message</button>
-      </form>
+    <div class="contact-grid">
+      {# The form comes first so it is also first on a single-column phone layout. #}
+      <div>
+        <p class="eyebrow">Send an inquiry</p>
+        <h2 data-form-heading>How can we help?</h2>
+        <form name="contact" method="POST" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" action="/thank-you/" class="contact-form">
+          <input type="hidden" name="form-name" value="contact">
+          <p class="hidden-field"><label>Do not fill this out if you are human: <input name="bot-field"></label></p>
+          <div class="form-group"><label for="name">Full name <span aria-hidden="true">*</span></label><input type="text" id="name" name="name" autocomplete="name" required></div>
+          <div class="form-group"><label for="phone">Phone number</label><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></div>
+          <div class="form-group"><label for="email">Email address <span aria-hidden="true">*</span></label><input type="email" id="email" name="email" autocomplete="email" required></div>
+          <div class="form-group"><label for="subject">Subject</label><select id="subject" name="subject"><option value="">Select a subject</option><option value="general">General inquiry</option><option value="quote">Request a quote</option><option value="product">Product information</option><option value="service">Service &amp; maintenance</option><option value="support">Technical support</option><option value="other">Other</option></select></div>
+          <div class="form-group">
+            <label for="message">Message <span aria-hidden="true">*</span></label>
+            <textarea id="message" name="message" rows="7" required placeholder="Tell us about your project: its location, the building type, the number of floors, and how it will be used."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="attachment">Attach drawings or specifications <span class="form-optional">(optional)</span></label>
+            <input type="file" id="attachment" name="attachment" accept=".pdf,.doc,.docx,.dwg,.dxf,.jpg,.jpeg,.png" data-max-size-mb="8">
+            <p class="form-hint" data-file-message data-default-text="PDF, Word, DWG, or image, up to 8 MB.">PDF, Word, DWG, or image, up to 8 MB.</p>
+          </div>
+          <p class="form-note">We will use your details only to respond to this inquiry, as described in our <a href="/privacy/">Privacy Policy</a>.</p>
+          <button type="submit" class="btn btn-primary">Send message</button>
+        </form>
+      </div>
+
+      <aside class="contact-details" aria-label="Contact details">
+        <p class="eyebrow">Contact details</p>
+        <h2>Reach our Abuja team</h2>
+        <div class="contact-list">
+          <div><h3>Office</h3><p>{{ site.address }}</p></div>
+          <div><h3>Phone</h3><p><a href="tel:{{ site.phoneHref }}">{{ site.phone }}</a><br><a href="tel:{{ site.secondaryPhoneHref }}">{{ site.secondaryPhone }}</a></p></div>
+          <div class="whatsapp-line"><h3>WhatsApp</h3><p><a href="{{ site.whatsappMessage | wa }}" target="_blank" rel="noopener">{{ site.whatsapp }}</a></p></div>
+          <div><h3>Email</h3><p><a href="mailto:{{ site.email }}">{{ site.email }}</a><br><a href="mailto:{{ site.supportEmail }}">{{ site.supportEmail }}</a></p></div>
+          <div><h3>Business hours</h3><p>{% for line in site.openingHours | hoursLines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}<br>{{ site.hoursNote }}</p></div>
+          <div><h3>Service coverage</h3><p>{{ site.deliveryArea }}.</p></div>
+          <div class="emergency"><h3>Emergency support</h3><p>24/7 support for existing customers<br><a href="tel:{{ site.emergencyPhoneHref }}">{{ site.emergencyPhone }}</a></p></div>
+        </div>
+      </aside>
     </div>
   </div>
 </section>
 
 <section class="map-section" aria-label="Office location">
   <iframe title="Map showing Everest World Lifts office in Lifecamp, Abuja" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3939.8848296922242!2d7.393689999999999!3d9.0742558!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x104e756260a21e27%3A0xa2d23f9da878!2sEverest%20World%20Lifts%20Ltd!5e0!3m2!1sen!2sng!4v1758737917914!5m2!1sen!2sng" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  <div class="container map-fallback">
+    <p><strong>Everest World Lifts</strong> &middot; {{ site.address }}</p>
+    <a href="{{ site.mapsUrl }}" target="_blank" rel="noopener">Get directions</a>
+  </div>
 </section>

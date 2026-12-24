@@ -1,12 +1,14 @@
 ---
 layout: layouts/base.njk
-title: Elevator, Escalator & Moving Walkway Services | Everest World Lifts
-description: Elevator, escalator, and moving walkway planning, installation, maintenance, repair, and modernization services.
+title: Elevator & Escalator Services in Nigeria | Everest World Lifts
+description: Elevator, escalator, and moving walkway planning, supply, installation, maintenance, repair, modernization, and 24/7 emergency support across Nigeria.
 navKey: services
 heroCompact: true
 heroTitle: Complete Lift Services
 heroText: From early planning to long-term maintenance, our team supports elevators, escalators, and moving walkways throughout their lifecycle.
 heroImage: /assets/images/site/maintenance-technician.webp
+heroPrimaryLabel: Request service support
+heroPrimaryUrl: /contact/?subject=service
 ---
 {% include "components/hero.njk" %}
 
@@ -27,14 +29,16 @@ heroImage: /assets/images/site/maintenance-technician.webp
     <p class="eyebrow">What we do</p>
     <h2 class="section-title" id="services-title">Our Service Offering</h2>
     <div class="service-list">
-      <article><span>01</span><div><h3>Consultation & Design Support</h3><p>Site review, product selection, space planning, specification support, and lifecycle guidance.</p></div></article>
-      <article><span>02</span><div><h3>Product Distribution</h3><p>Access to passenger, freight, accessibility, and specialized elevators, as well as escalators and moving walkways.</p></div></article>
-      <article><span>03</span><div><h3>Installation & Commissioning</h3><p>Installation planning, on-site delivery, testing, commissioning, and user handover.</p></div></article>
-      <article><span>04</span><div><h3>Preventive Maintenance</h3><p>Scheduled inspections and maintenance designed to preserve reliability and safety.</p></div></article>
-      <article><span>05</span><div><h3>Repair & Emergency Support</h3><p>Responsive troubleshooting and repair support for existing customers.</p></div></article>
-      <article><span>06</span><div><h3>Modernization & Upgrades</h3><p>Controls, drives, safety features, doors, and cabin upgrades for existing systems.</p></div></article>
-      <article><span>07</span><div><h3>Escalator Services</h3><p>Installation, preventive maintenance, inspection, troubleshooting, and repair support for escalators.</p></div></article>
-      <article><span>08</span><div><h3>Moving Walkway Services</h3><p>Planning, installation, and maintenance support for horizontal and inclined moving walkways.</p></div></article>
+      {% for service in services %}
+        {% set number = loop.index if loop.index > 9 else "0" + loop.index %}
+        <article>
+          <span>{{ number }}</span>
+          <div>
+            <h3><a href="/services/{{ service.slug }}/">{{ service.name }}</a></h3>
+            <p>{{ service.intro }}</p>
+          </div>
+        </article>
+      {% endfor %}
     </div>
   </div>
 </section>
@@ -47,7 +51,10 @@ heroImage: /assets/images/site/maintenance-technician.webp
       <h2>Skilled technicians and replacement-parts support</h2>
       <p>Our corporate profile describes preventive maintenance and repair work carried out by technicians trained by elevator specialists.</p>
       <p>We maintain replacement-parts support to help reduce inconvenience and restore equipment efficiently when service is required.</p>
-      <a href="/contact/?subject=service" class="btn btn-primary">Request service support</a>
+      <div class="button-group">
+        <a href="/services/preventive-maintenance/" class="btn btn-primary">Request service support</a>
+        <a href="{{ site.whatsappMessage | wa }}" class="btn btn-whatsapp" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </div>
     </div>
   </div>
 </section>
@@ -56,14 +63,19 @@ heroImage: /assets/images/site/maintenance-technician.webp
   <div class="container">
     <p class="eyebrow">A clear working process</p>
     <h2 class="section-title" id="process-title">From Brief to Long-Term Support</h2>
-    <ol class="process-grid">
-      <li><span>1</span><h3>Understand</h3><p>We review your requirements, site, timeline, and priorities.</p></li>
-      <li><span>2</span><h3>Plan</h3><p>We recommend the right solution and agree on scope.</p></li>
-      <li><span>3</span><h3>Deliver</h3><p>Our team coordinates installation, testing, and handover.</p></li>
-      <li><span>4</span><h3>Support</h3><p>We help protect performance with ongoing maintenance.</p></li>
-    </ol>
+    {% include "components/process.njk" %}
+    <div class="emergency-box">
+      <h3>Trapped passengers or an unsafe lift?</h3>
+      <p>24/7 emergency support is available for existing customers.</p>
+      <a href="tel:{{ site.emergencyPhoneHref }}">{{ site.emergencyPhone }}</a>
+    </div>
   </div>
 </section>
 
 {% include "components/partners.njk" %}
+
+{% set ctaTitle = "Need help choosing a service?" %}
+{% set ctaText = "Tell us about your building and equipment, and our team will recommend the right support." %}
+{% set ctaUrl = "/contact/?subject=service" %}
+{% set ctaLabel = "Request service support" %}
 {% include "components/cta.njk" %}

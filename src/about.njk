@@ -1,6 +1,6 @@
 ---
 layout: layouts/base.njk
-title: About Us | Everest World Lifts
+title: About Everest World Lifts | Elevator Company in Nigeria
 description: Learn about Everest World Lifts, our history since 2006, leadership, mission, vision, safety commitments, and nationwide service coverage.
 navKey: about
 heroCompact: true
@@ -15,7 +15,7 @@ heroImage: /assets/images/site/commercial-elevator-lobby.webp
     <div>
       <p class="eyebrow">Who we are</p>
       <h2>Vertical transportation built around safety</h2>
-      <p>Everest World Lifts was first incorporated as Everest Elevators Ltd in June 2006 under RC 656022. The company changed its name to Everest World Lifts Ltd in February 2019 and is registered under RC 1560172.</p>
+      <p>Everest World Lifts was first incorporated as Everest Elevators Ltd in {{ site.incorporated }} under {{ site.originalRegistrationNumber }}. The company changed its name to Everest World Lifts Ltd in {{ site.renamed }} and is registered under {{ site.registrationNumber }}.</p>
       <p>From our Abuja base, we provide elevator, escalator, and moving walkway distribution, installation, preventive maintenance, repair, modernization, planning, and consulting services.</p>
       <p>We support clients from the early planning stage by helping determine appropriate equipment numbers, sizes, speeds, and system requirements for both present and future building needs.</p>
     </div>
@@ -75,4 +75,8 @@ heroImage: /assets/images/site/commercial-elevator-lobby.webp
 </section>
 
 {% include "components/partners.njk" %}
+
+{% set ctaTitle = "Want to work with a safety-led team?" %}
+{% set ctaText = "Tell us about your building and we will explain how we can support your project." %}
+{% set ctaUrl = "/contact/?subject=quote" %}
 {% include "components/cta.njk" %}
